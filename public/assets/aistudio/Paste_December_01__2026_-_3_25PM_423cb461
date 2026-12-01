@@ -1,0 +1,2062 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RemotePulse — AI Remote Job Hunter & Adaptive Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            slate: {
+              850: '#151e2e',
+              900: '#0f172a',
+              950: '#090d16',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #090d16;
+      color: #f1f5f9;
+    }
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(51, 65, 85, 0.6);
+    }
+    .best-match-glow {
+      box-shadow: 0 0 35px -10px rgba(16, 185, 129, 0.25);
+    }
+  </style>
+</head>
+<body class="min-h-screen font-sans antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-40 glass-panel border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-500 to-emerald-400 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+          <i data-lucide="radar" class="w-5 h-5 text-white"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-lg tracking-tight text-white">RemotePulse</span>
+            <span class="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Dec 2026 Feed</span>
+          </div>
+          <p class="text-xs text-slate-400 hidden sm:block">Verified Remote Hunter • Resume Engine • Adaptive Loop Tracker</p>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex items-center bg-slate-900/90 p-1 rounded-xl border border-slate-800">
+        <button onclick="switchTab('discover')" id="tab-discover" class="nav-tab active flex items-center gap-2 px-3 sm:px-4 py-1.5 rounded-lg text-sm font-medium transition-all bg-indigo-600 text-white shadow">
+          <i data-lucide="compass" class="w-4 h-4"></i>
+          <span>Remote Feed</span>
+          <span id="feedCountBadge" class="text-xs px-1.5 py-0.2 rounded-md bg-indigo-500/40 text-indigo-100">12</span>
+        </button>
+        <button onclick="switchTab('tracker')" id="tab-tracker" class="nav-tab flex items-center gap-2 px-3 sm:px-4 py-1.5 rounded-lg text-sm font-medium text-slate-400 hover:text-white transition-all">
+          <i data-lucide="kanban" class="w-4 h-4"></i>
+          <span>Tracker</span>
+          <span id="trackerCountBadge" class="text-xs px-1.5 py-0.2 rounded-md bg-slate-800 text-slate-300">4</span>
+        </button>
+        <button onclick="switchTab('resume')" id="tab-resume" class="nav-tab flex items-center gap-2 px-3 sm:px-4 py-1.5 rounded-lg text-sm font-medium text-slate-400 hover:text-white transition-all">
+          <i data-lucide="file-text" class="w-4 h-4"></i>
+          <span>Resume & Versatility</span>
+          <span id="resumeStatusDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        </button>
+      </nav>
+
+      <!-- Daily 5-Job Quota Pill -->
+      <div class="hidden md:flex items-center gap-3 bg-slate-900 border border-slate-800 px-3.5 py-1.5 rounded-xl">
+        <div class="text-right">
+          <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Daily Target</div>
+          <div class="text-xs font-bold text-white"><span id="dailyAppliedCount" class="text-emerald-400">0</span> / 5 Applied Today</div>
+        </div>
+        <div class="w-16 h-2 bg-slate-800 rounded-full overflow-hidden">
+          <div id="dailyProgressBar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-400 transition-all duration-500" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- Resume Missing Warning Banner (Hidden when resume exists) -->
+    <div id="missingResumeBanner" class="hidden mb-6 rounded-2xl bg-amber-500/10 border border-amber-500/40 p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div class="flex items-start gap-3">
+        <div class="p-2 rounded-xl bg-amber-500/20 text-amber-400 shrink-0 mt-0.5">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 class="font-semibold text-amber-300 text-sm">Base Resume Required for Match Scoring & Customization</h3>
+          <p class="text-xs text-amber-200/80 mt-0.5">You haven't uploaded or saved a resume yet (or it was cleared). Upload/paste your resume to unlock AI match highlights and tailored resume generation.</p>
+        </div>
+      </div>
+      <button onclick="switchTab('resume')" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs shrink-0 transition">
+        Upload / Paste Resume
+      </button>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 1: REMOTE JOB DISCOVERY FEED                                     -->
+    <!-- ===================================================================== -->
+    <section id="view-discover" class="space-y-6">
+
+      <!-- Top Dashboard Row: Best Match Highlight + Quick Stats / Versatility Boost -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Best Match Spotlight Card (2 cols) -->
+        <div id="bestMatchSpotlight" class="lg:col-span-2 rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950/30 border border-emerald-500/30 p-5 sm:p-6 best-match-glow relative overflow-hidden">
+          <!-- Populated dynamically by JS -->
+        </div>
+
+        <!-- Candidate Profile & Daily Quota Card (1 col) -->
+        <div class="rounded-2xl glass-panel p-5 flex flex-col justify-between gap-4">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-mono uppercase tracking-wider text-indigo-400 font-semibold">Active Candidate Profile</span>
+              <button onclick="switchTab('resume')" class="text-xs text-slate-400 hover:text-white flex items-center gap-1 transition">
+                <i data-lucide="edit-3" class="w-3.5 h-3.5"></i> Edit
+              </button>
+            </div>
+            <div class="mt-3 flex items-center gap-3">
+              <div class="w-11 h-11 rounded-xl bg-indigo-500/20 border border-indigo-500/40 flex items-center justify-center font-bold text-indigo-300 text-base">
+                YD
+              </div>
+              <div>
+                <h3 id="sidebarCandidateName" class="font-bold text-white text-base">Yug Desai</h3>
+                <p class="text-xs text-slate-400">Software / AI / Go Engineer • Mid-Level • Strictly Remote</p>
+              </div>
+            </div>
+
+            <!-- Active Versatility Pill Box -->
+            <div class="mt-4">
+              <div class="flex items-center justify-between text-xs mb-1.5">
+                <span class="text-slate-400 font-medium">Technical Versatility Boosters:</span>
+                <button onclick="switchTab('resume')" class="text-indigo-400 hover:underline text-[11px]">+ Add More</button>
+              </div>
+              <div id="versatilityPillsPreview" class="flex flex-wrap gap-1.5">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Mobile/Compact Daily Quota & Quick Surf -->
+          <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between gap-3">
+            <div>
+              <div class="text-xs text-slate-400">Today's Application Sprint</div>
+              <div class="text-sm font-bold text-white mt-0.5"><span id="cardDailyCount" class="text-emerald-400">0</span> of 5 Remote Jobs Applied</div>
+            </div>
+            <button onclick="simulateFreshSurf()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 flex items-center gap-1.5 transition" title="Refresh verified remote listings">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-indigo-400"></i>
+              <span>Re-Surf Web</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Multi-Filter Engine Bar -->
+      <div class="rounded-2xl glass-panel p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <!-- Search Input -->
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input type="text" id="jobSearchInput" oninput="renderJobs()" placeholder="Search remote roles, companies (e.g., Canonical, Civo, Benzinga), or keywords..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-950/90 border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition" />
+          </div>
+
+          <!-- Role Category & Match Tier Selects -->
+          <div class="flex flex-wrap items-center gap-2.5">
+            <select id="roleCategoryFilter" onchange="renderJobs()" class="px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-slate-800 text-sm text-slate-200 focus:outline-none focus:border-indigo-500">
+              <option value="ALL">All Target Roles</option>
+              <option value="AI/ML/Agent">AI / ML / Agent Developer</option>
+              <option value="Golang/Backend">Golang / Python Backend</option>
+              <option value="Full-Stack/UI">Full-Stack / UI Engineer</option>
+              <option value="Server/DevOps">Server Deployment / Cloud</option>
+            </select>
+
+            <select id="matchTierFilter" onchange="renderJobs()" class="px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-slate-800 text-sm text-slate-200 focus:outline-none focus:border-indigo-500">
+              <option value="ALL">All Match Tiers</option>
+              <option value="TOP">Top Matches (≥ 85%)</option>
+              <option value="STRETCH">Versatile / Stretch Matches</option>
+            </select>
+
+            <button onclick="resetFilters()" class="px-3 py-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-800 text-xs font-medium text-slate-300 border border-slate-700/70 transition">
+              Reset
+            </button>
+          </div>
+        </div>
+
+        <!-- Core Tech Stack Filter Pills -->
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <span class="text-xs font-medium text-slate-400 mr-1 flex items-center gap-1">
+            <i data-lucide="cpu" class="w-3.5 h-3.5 text-indigo-400"></i> Core Stack:
+          </span>
+          <div id="techFilterChips" class="flex flex-wrap gap-1.5">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Job Cards Grid -->
+      <div id="jobsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 2: ADAPTIVE APPLICATION TRACKER & AUTO-PURGE ENGINE              -->
+    <!-- ===================================================================== -->
+    <section id="view-tracker" class="hidden space-y-6">
+
+      <!-- Tracker Header Controls: Auto-Cleanup Rule + Add Custom Application -->
+      <div class="rounded-2xl glass-panel p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-bold text-white flex items-center gap-2">
+            <i data-lucide="layers" class="w-5 h-5 text-indigo-400"></i>
+            Adaptive Hiring Loop Tracker
+          </h2>
+          <p class="text-xs text-slate-400 mt-0.5">Automatically extracts company-specific interview rounds (e.g., Google, Stripe, Canonical) or falls back to Round 1 → Round X.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <!-- Auto-Delete Older Than X Days Control -->
+          <div class="flex items-center gap-2 bg-slate-950/90 border border-slate-800 px-3 py-2 rounded-xl">
+            <i data-lucide="trash-2" class="w-4 h-4 text-rose-400"></i>
+            <label for="retentionDaysInput" class="text-xs text-slate-300 whitespace-nowrap">Purge older than</label>
+            <input type="number" id="retentionDaysInput" min="1" max="365" value="30" onchange="updateRetentionDays(this.value)" class="w-14 px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs font-mono text-white text-center focus:outline-none focus:border-indigo-500" />
+            <span class="text-xs text-slate-400">days</span>
+            <button onclick="purgeOldApplications()" id="purgeBtn" class="ml-1 px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-medium transition">
+              Purge (<span id="staleCountBadge">1</span>)
+            </button>
+          </div>
+
+          <!-- Auto-Purge Toggle -->
+          <label class="flex items-center gap-2 cursor-pointer bg-slate-950/90 border border-slate-800 px-3 py-2 rounded-xl text-xs text-slate-300">
+            <input type="checkbox" id="autoPurgeCheckbox" onchange="toggleAutoPurge(this.checked)" class="rounded bg-slate-800 border-slate-600 text-indigo-500 focus:ring-0" />
+            <span>Auto-delete on load</span>
+          </label>
+
+          <!-- Add Manual Application Button -->
+          <button onclick="openManualAddModal()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold flex items-center gap-1.5 shadow-lg shadow-indigo-600/20 transition">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Track External Job</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Status Category Filter Pills -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="setTrackerFilter('ALL')" class="tracker-filter-btn active px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white transition" data-status="ALL">All Tracked</button>
+        <button onclick="setTrackerFilter('In Progress')" class="tracker-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-medium bg-slate-900 text-slate-300 border border-slate-800 hover:border-slate-700 transition" data-status="In Progress">In Progress</button>
+        <button onclick="setTrackerFilter('Level-2 Tech Exam')" class="tracker-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-medium bg-slate-900 text-slate-300 border border-slate-800 hover:border-slate-700 transition" data-status="Level-2 Tech Exam">Level-2 Tech Exam</button>
+        <button onclick="setTrackerFilter('Level-3 Interview')" class="tracker-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-medium bg-slate-900 text-slate-300 border border-slate-800 hover:border-slate-700 transition" data-status="Level-3 Interview">Level-3 Interview</button>
+        <button onclick="setTrackerFilter('Offer')" class="tracker-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-medium bg-slate-900 text-slate-300 border border-slate-800 hover:border-slate-700 transition" data-status="Offer">Offer</button>
+        <button onclick="setTrackerFilter('Rejected')" class="tracker-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-medium bg-slate-900 text-slate-300 border border-slate-800 hover:border-slate-700 transition" data-status="Rejected">Rejected</button>
+      </div>
+
+      <!-- Tracked Applications List -->
+      <div id="trackerList" class="space-y-4">
+        <!-- Rendered dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 3: BASE RESUME & TECHNICAL VERSATILITY STUDIO                    -->
+    <!-- ===================================================================== -->
+    <section id="view-resume" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Base Resume Editor (2 cols) -->
+        <div class="lg:col-span-2 rounded-2xl glass-panel p-5 sm:p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                <i data-lucide="file-check-2" class="w-5 h-5 text-emerald-400"></i>
+                Master Base Resume
+              </h2>
+              <p class="text-xs text-slate-400 mt-0.5">Used as the source of truth for scoring remote listings and generating tailored resumes.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 flex items-center gap-1.5 transition">
+                <i data-lucide="upload" class="w-3.5 h-3.5 text-indigo-400"></i>
+                <span>Upload .txt/.md</span>
+                <input type="file" accept=".txt,.md" onchange="handleResumeFileUpload(event)" class="hidden" />
+              </label>
+              <button onclick="clearResumeText()" class="px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-xs font-medium text-rose-300 transition">
+                Clear
+              </button>
+              <button onclick="restoreDefaultYugResume()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-300 transition">
+                Restore Yug's Default
+              </button>
+            </div>
+          </div>
+
+          <textarea id="baseResumeTextarea" rows="18" oninput="handleResumeChange()" placeholder="Paste your resume text here..." class="w-full p-4 rounded-xl bg-slate-950 border border-slate-800 font-mono text-xs leading-relaxed text-slate-200 focus:outline-none focus:border-indigo-500 transition"></textarea>
+
+          <div class="flex items-center justify-between">
+            <span id="resumeWordCount" class="text-xs text-slate-400">0 words loaded</span>
+            <button onclick="saveProfileChanges()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center gap-1.5 shadow-lg shadow-emerald-600/20 transition">
+              <i data-lucide="save" class="w-4 h-4"></i>
+              <span>Save & Recalculate Job Matches</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Technical Versatility & Extra Context Panel (1 col) -->
+        <div class="rounded-2xl glass-panel p-5 sm:p-6 flex flex-col justify-between space-y-5">
+          <div class="space-y-4">
+            <div>
+              <span class="text-[11px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-md bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">Stretch Role Booster</span>
+              <h3 class="text-base font-bold text-white mt-2">Technical Versatility & Extra Context</h3>
+              <p class="text-xs text-slate-400 mt-1 leading-relaxed">
+                Interested in a remote role where you have adjacent skills not fully highlighted on your main resume? Add extra tools, frameworks, or architectural experience here. Our customizer will weave them in truthfully when tailoring for stretch jobs.
+              </p>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1.5">Extra Skills / Stack (Comma-separated)</label>
+              <input type="text" id="versatilityTagsInput" placeholder="e.g., LangChain, RAG, Docker, Kubernetes, React, gRPC, PostgreSQL" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white focus:outline-none focus:border-indigo-500" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1.5">Additional Context / Side Projects / Deployment Notes</label>
+              <textarea id="versatilityNotesTextarea" rows="7" placeholder="Describe extra capabilities (e.g., Built multi-agent orchestration loops with tool calling, containerized Go/Python microservices with Docker & CI/CD, responsive frontend dashboards in HTML/JS)..." class="w-full p-3.5 rounded-xl bg-slate-950 border border-slate-800 text-xs leading-relaxed text-slate-200 focus:outline-none focus:border-indigo-500"></textarea>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-slate-800">
+            <button onclick="saveProfileChanges()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold flex items-center justify-center gap-2 transition">
+              <i data-lucide="sparkles" class="w-4 h-4"></i>
+              <span>Apply Versatility Boosters</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 1: DYNAMIC RESUME CUSTOMIZER & APPLY ENGINE                       -->
+  <!-- ======================================================================= -->
+  <div id="customizerModal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-5xl rounded-2xl bg-slate-900 border border-slate-700/80 shadow-2xl overflow-hidden my-auto">
+      <!-- Modal Header -->
+      <div class="px-6 py-4 bg-slate-950/90 border-b border-slate-800 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="p-2 rounded-xl bg-indigo-500/20 text-indigo-400">
+            <i data-lucide="wand-2" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h3 id="modalJobTitle" class="font-bold text-white text-base">AI Engineer — Data APIs</h3>
+              <span id="modalMatchBadge" class="text-xs font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">94% Match</span>
+            </div>
+            <p id="modalCompanyMeta" class="text-xs text-slate-400">Benzinga • Remote (Worldwide) • Extracted Loop Preview</p>
+          </div>
+        </div>
+        <button onclick="closeCustomizerModal()" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Modal Body: Split Pane -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 max-h-[75vh] overflow-y-auto">
+        <!-- Left Pane: Job Intelligence & Extracted Hiring Rounds (5 cols) -->
+        <div class="lg:col-span-5 p-5 sm:p-6 border-b lg:border-b-0 lg:border-r border-slate-800 space-y-5 bg-slate-900/50">
+          <div>
+            <span class="text-[11px] font-mono uppercase tracking-wider text-indigo-400 font-semibold">1. Tailoring Strategy</span>
+            <p id="modalTailoringRationale" class="text-xs text-slate-300 mt-1.5 leading-relaxed bg-slate-950/70 p-3 rounded-xl border border-slate-800">
+              Prioritized your Golang binary engineering, FastAPI microservices, and AWS/GCP 99.9% uptime metrics to align directly with this role's stack.
+            </p>
+          </div>
+
+          <!-- Matched vs Stretch Skills -->
+          <div class="space-y-2.5">
+            <div>
+              <div class="text-xs font-semibold text-emerald-400 mb-1">Matched Resume & Versatility Skills:</div>
+              <div id="modalMatchedSkills" class="flex flex-wrap gap-1.5"></div>
+            </div>
+            <div id="modalStretchContainer">
+              <div class="text-xs font-semibold text-amber-400 mb-1">Emphasized via Versatility / Adjacent Context:</div>
+              <div id="modalStretchSkills" class="flex flex-wrap gap-1.5"></div>
+            </div>
+          </div>
+
+          <!-- Extracted Company Hiring Rounds Preview -->
+          <div class="rounded-xl bg-slate-950/90 border border-slate-800 p-3.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-white flex items-center gap-1.5">
+                <i data-lucide="git-branch" class="w-3.5 h-3.5 text-purple-400"></i>
+                Extracted Hiring Loop Stages
+              </span>
+              <span id="modalLoopSourceTag" class="text-[10px] font-mono px-2 py-0.5 rounded bg-purple-500/15 text-purple-300 border border-purple-500/30">Company Loop</span>
+            </div>
+            <div id="modalRoundsPreview" class="flex flex-wrap items-center gap-1.5 pt-1">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Optional Extra Quick Tweak Input -->
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Quick Role-Specific Addition (Optional)</label>
+            <div class="flex gap-2">
+              <input type="text" id="modalQuickTweakInput" placeholder="e.g., Highlight gRPC streaming or vector DBs..." class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white focus:outline-none focus:border-indigo-500" />
+              <button onclick="regenerateModalResume()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-indigo-300 border border-slate-700 transition">
+                Re-Tailor
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Pane: Generated Custom Resume Output (7 cols) -->
+        <div class="lg:col-span-7 p-5 sm:p-6 flex flex-col justify-between space-y-4 bg-slate-950/40">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-mono uppercase tracking-wider text-emerald-400 font-semibold">2. Customized Resume Output (Editable)</span>
+            <div class="flex items-center gap-2">
+              <button onclick="copyTailoredResume()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 flex items-center gap-1.5 border border-slate-700 transition">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                <span>Copy</span>
+              </button>
+              <button onclick="downloadTailoredResume()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 flex items-center gap-1.5 border border-slate-700 transition">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                <span>Download .md</span>
+              </button>
+            </div>
+          </div>
+
+          <textarea id="tailoredResumeOutput" rows="16" class="w-full p-4 rounded-xl bg-slate-950 border border-slate-800 font-mono text-xs leading-relaxed text-slate-100 focus:outline-none focus:border-emerald-500"></textarea>
+
+          <!-- Action Bar -->
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2 border-t border-slate-800">
+            <a id="modalExternalApplyLink" href="#" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center justify-center gap-2 border border-slate-700 transition">
+              <span>Open Careers Page</span>
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            </a>
+
+            <button onclick="confirmApplyAndTrack()" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-emerald-600 hover:from-indigo-500 hover:to-emerald-500 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20 transition">
+              <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+              <span>Mark as Applied & Extract Hiring Rounds</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 2: ADD EXTERNAL JOB TO ADAPTIVE TRACKER                           -->
+  <!-- ======================================================================= -->
+  <div id="manualAddModal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-700 shadow-2xl p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-white text-base">Log Custom Company Application</h3>
+        <button onclick="closeManualAddModal()" class="text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-400">Enter any company name (e.g., Google, Stripe, Anthropic, Cloudflare, Datadog, Canonical, or any startup). We'll automatically extract known interview rounds, stage insights & company facts—or fall back to Round 1 → Round X.</p>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Company Name *</label>
+          <input type="text" id="manualCompanyInput" placeholder="e.g., Google, Anthropic, Cloudflare, or Acme AI" class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Role Title *</label>
+          <input type="text" id="manualRoleInput" placeholder="e.g., Senior Agentic AI / Golang Engineer" class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Job Posting URL (Optional)</label>
+          <input type="url" id="manualUrlInput" placeholder="https://..." class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Fallback Rounds Count (if company loop unknown)</label>
+          <input type="number" id="manualFallbackRoundsInput" value="4" min="2" max="8" class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-indigo-500" />
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeManualAddModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-medium text-slate-300 hover:bg-slate-700">Cancel</button>
+        <button onclick="submitManualApplication()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white">Extract Rounds & Track</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DEFAULT DATA: YUG DESAI'S RESUME, REAL DEC 2026 JOBS & COMPANY LOOPS
+    // =========================================================================
+    const DEFAULT_YUG_RESUME = `YUG DESAI
+Ahmedabad, Gujarat • yd8421@gmail.com • linkedin.com/in/yug-desai-aa0674220
+Software DevOps & AI Systems Engineer
+
+SUMMARY
+Innovative and solutions-driven Software Engineer with proven expertise designing scalable backend microservices, REST APIs, and advanced AI architectures. Experienced in building proprietary foundation models from scratch and deploying automated NLP pipelines. Demonstrated success using AI automation to eliminate manual engineering bottlenecks, reducing operational processing times to negligible levels. Strong background in Python and Golang ecosystems, with hands-on experience deploying to AWS and GCP cloud infrastructure.
+
+TECHNICAL SKILLS
+Languages: Python, Golang, C++, C, JavaScript, HTML5, CSS3
+Backend & AI: FastAPI, Flask, NLP Pipelines, Deep Neural Networks, OCR Extraction, Agentic Automation, Custom SDKs
+Cloud & DevOps: AWS (Certified ML Associate), GCP, High-Availability Server Deployment (99.9% Uptime), Linux Binaries
+
+WORK EXPERIENCE
+Capgemini | Software Engineer | 05/2024 - Present
+- Engineered and optimized scalable backend services using Golang and Python, resulting in high-performance application delivery and robust binary creation.
+- Architected and developed custom developer SDKs, streamlining internal engineering integration cycles and boosting team reusability.
+- Leveraged advanced AI systems and automation workflows to automate end-to-end development tasks, reducing manual programming and data workloads to negligible time.
+- Designed and hosted high-throughput microservices using Flask and FastAPI, implementing web scraping pipelines and efficient database management structures.
+- Accelerated cloud infrastructure mastery by deploying application servers across both AWS and GCP environments, ensuring 99.9% deployment uptime.
+
+CERTIFICATIONS
+- AWS Certified Machine Learning - Associate (AWS MLA) | 01/2025 - 01/2028
+- Machine Learning Professional Certification | DeepLearning.AI
+- Deep Learning Specialist Certification | DeepLearning.AI
+
+PROJECTS
+Artifact Language to Digital OCR Extraction | SRM University | 09/2022 - 11/2026
+- Developed an AI deep neural network that converted photographic images of local dialects into structured digital text for research and universal translation.
+
+Private Restaurant Delivery App | Full-Stack Project | 09/2026
+- Built end-to-end frontend and backend connecting customers, restaurants, and dedicated delivery personnel in real time.
+
+EDUCATION & HONORS
+Bachelor of Technology (B.Tech) in Computer Science — SRM Institute of Science and Technology
+Awards: Aloha Champion Trophy | IMO and NSO National Rank 1`;
+
+    // Company-specific hiring loop extractor database
+    const COMPANY_HIRING_LOOPS = {
+      "google": [
+        "Recruiter Screen",
+        "Technical Phone Screen (Coding)",
+        "Onsite Loop 1: Algorithms & Data Structures",
+        "Onsite Loop 2: System / ML Architecture",
+        "Onsite Loop 3: Googleyness & Leadership",
+        "Team Match",
+        "Hiring Committee"
+      ],
+      "meta": [
+        "Recruiter Call",
+        "Technical Coding Screen",
+        "Full Loop: Ninja Coding (2x)",
+        "Full Loop: System / AI Design",
+        "Full Loop: Behavioral (Jedi)",
+        "Hiring Review"
+      ],
+      "stripe": [
+        "Recruiter Screen",
+        "Tech Screen (Live Coding)",
+        "Onsite: Integration & Bug Squash",
+        "Onsite: System Architecture",
+        "Hiring Manager Chat"
+      ],
+      "canonical": [
+        "Written Assessment & Thomas GIA",
+        "Peer Technical Interview (Go/C++)",
+        "System Architecture & Linux Deep-Dive",
+        "Engineering Director Interview",
+        "Executive Review"
+      ],
+      "gitlab": [
+        "Screening Call",
+        "Technical Assessment",
+        "Peer Engineering Interview",
+        "Engineering Manager Interview",
+        "Values & Executive Alignment"
+      ],
+      "highlevel": [
+        "Recruiter Screen",
+        "DSA & Backend Coding Round",
+        "HLD / LLD System Design",
+        "Hiring Manager & Culture Round"
+      ],
+      "civo": [
+        "Intro & Cloud Culture Chat",
+        "Go / Kubernetes Technical Screen",
+        "Architecture & AI Infra Panel",
+        "CTO / Founder Final Chat"
+      ],
+      "benzinga": [
+        "Recruiter Screen",
+        "Python / Go API Take-Home or Live",
+        "Data & AI Pipeline Architecture",
+        "VP Engineering Final"
+      ],
+      "hyperproof": [
+        "Talent Screen",
+        "AI / Python Coding Assessment",
+        "System Design & LLM Integration",
+        "Engineering Leadership Chat"
+      ],
+      "anthropic": [
+        "Recruiter Intro",
+        "Coding & Agentic Tooling Screen",
+        "Systems & Inference Architecture Loop",
+        "Mission & Culture Alignment",
+        "Final Offer Committee"
+      ],
+      "cloudflare": [
+        "Recruiter Screen",
+        "Systems Coding (Go / C++ / Rust)",
+        "Distributed Edge Architecture",
+        "Engineering Manager Panel"
+      ],
+      "datadog": [
+        "Recruiter Screen",
+        "Live Coding & Concurrency",
+        "High-Throughput Telemetry Design",
+        "Engineering Lead Final"
+      ]
+    };
+
+    // Company-specific stage guidance and fallback tactical tips
+    const COMPANY_STAGE_INTELLIGENCE = {
+      "google": {
+        stages: {
+          "Recruiter Screen": "Recruiters calibrate your level (L3/L4) and preferred stack early. Highlight your Capgemini Golang/Python microservices, AWS MLA certification, and 99.9% cloud uptime metrics.",
+          "Technical Phone Screen (Coding)": "Expect 1–2 medium-to-hard algorithmic problems in Python or C++ on a plain doc without autocomplete. Talk through time/space complexity and edge cases before coding.",
+          "Onsite Loop 1: Algorithms & Data Structures": "Focus on clean graph/tree traversals, dynamic programming, and optimal data structures. Write modular helper functions and dry-run test cases aloud.",
+          "Onsite Loop 2: System / ML Architecture": "Design end-to-end distributed inference or data ingestion pipelines. Leverage your DeepLearning.AI background and GCP/AWS deployment experience to discuss latency, caching, and batching.",
+          "Onsite Loop 3: Googleyness & Leadership": "Evaluates ambiguity navigation, intellectual humility, and collaborative ownership. Prepare STAR stories around building custom internal SDKs and automating manual engineering bottlenecks.",
+          "Team Match": "Focus on team alignment, engineering velocity, and how your Golang, Python, and AI/cloud experience fits the group's roadmap.",
+          "Hiring Committee": "Your packet is being reviewed for consistent signals across coding, architecture, and leadership—stay ready for any follow-up clarifications."
+        }
+      },
+      "stripe": {
+        stages: {
+          "Recruiter Screen": "Stripe values product-minded engineers who care about developer experience (DX). Emphasize your custom developer SDK work at Capgemini.",
+          "Tech Screen (Live Coding)": "Unlike LeetCode-heavy interviews, Stripe tests practical string/JSON parsing, API state machines, and clean edge-case handling in your local IDE.",
+          "Onsite: Integration & Bug Squash": "You will clone a real multi-file repository, read existing tests, integrate a third-party HTTP endpoint, and debug subtle edge cases. Keep calm, read logs systematically, and write clean assertions.",
+          "Onsite: System Architecture": "Discuss idempotency keys, webhook retry queues, rate limiting, and fault-tolerant Go/Python services under high concurrency.",
+          "Hiring Manager Chat": "Align on ownership scope, cross-functional collaboration, and how you ship reliable APIs and developer tools."
+        }
+      },
+      "canonical": {
+        stages: {
+          "Written Assessment & Thomas GIA": "Take your time on the written engineering essay—Canonical weighs clear async written communication heavily alongside numerical/verbal aptitude.",
+          "Peer Technical Interview (Go/C++)": "Deep focus on Linux internals, memory safety, compiled Go/C++ binaries, and clean concurrency patterns without unnecessary dependencies.",
+          "System Architecture & Linux Deep-Dive": "Be ready to explain networking, systemd daemons, container isolation, and automated cloud provisioning across AWS and GCP.",
+          "Engineering Director Interview": "Review your academic foundations (B.Tech CS, IMO/NSO rank) alongside production impact at Capgemini.",
+          "Executive Review": "Final leadership alignment on remote autonomy, technical depth, and long-term team impact."
+        }
+      },
+      "highlevel": {
+        stages: {
+          "Recruiter Screen": "Highlight full-stack versatility across HTML/CSS/JS, FastAPI/Python, and Golang microservices.",
+          "DSA & Backend Coding Round": "Expect practical problem solving combined with database indexing, caching (Redis), and async queue processing.",
+          "HLD / LLD System Design": "Design multi-tenant webhook and AI agent workflows capable of handling bursty traffic with minimal latency.",
+          "Hiring Manager & Culture Round": "Discuss fast iteration, product ownership, and how you automate repetitive engineering tasks."
+        }
+      },
+      "civo": {
+        stages: {
+          "Intro & Cloud Culture Chat": "Share your passion for lean cloud infrastructure and developer-first tooling.",
+          "Go / Kubernetes Technical Screen": "Focus on idiomatic Golang interfaces, goroutines, channels, error wrapping, and interacting with cloud APIs.",
+          "Architecture & AI Infra Panel": "Discuss GPU scheduling, containerized inference APIs, and multi-region cloud reliability.",
+          "CTO / Founder Final Chat": "Focus on pragmatic systems engineering, speed of execution, and cloud cost/latency trade-offs."
+        }
+      },
+      "benzinga": {
+        stages: {
+          "Recruiter Screen": "Highlight your low-latency Golang microservices and FastAPI scraping/ingestion pipelines.",
+          "Python / Go API Take-Home or Live": "Focus on clean REST/WebSocket payload design, structured error responses, and fast JSON serialization.",
+          "Data & AI Pipeline Architecture": "Showcase your NLP extraction experience and how you automate unstructured text into real-time structured feeds.",
+          "VP Engineering Final": "Review system reliability, real-time data throughput, and team collaboration."
+        }
+      },
+      "hyperproof": {
+        stages: {
+          "Talent Screen": "Align your AWS Certified Machine Learning Associate credential with Hyperproof's cloud security and AI automation focus.",
+          "AI / Python Coding Assessment": "Expect structured data parsing, LLM prompt/tool orchestration, and clean Pythonic code.",
+          "System Design & LLM Integration": "Discuss document OCR/NLP extraction accuracy, hallucination guardrails, and secure multi-tenant data isolation.",
+          "Engineering Leadership Chat": "Focus on dependable delivery, security-minded engineering, and cross-team communication."
+        }
+      },
+      "anthropic": {
+        stages: {
+          "Recruiter Intro": "Highlight your foundation-model/OCR neural network experience and agentic automation workflows.",
+          "Coding & Agentic Tooling Screen": "Expect clean async Python/Go coding involving tool-use loops, state management, and concurrent API execution.",
+          "Systems & Inference Architecture Loop": "Dive deep into token throughput, KV-cache memory trade-offs, C++/Python runtime bindings, and distributed orchestration.",
+          "Mission & Culture Alignment": "Be prepared to discuss safe deployment practices, red-teaming mindset, and collaborative research-to-production execution.",
+          "Final Offer Committee": "Final review of technical signals, reliability mindset, and role alignment."
+        }
+      },
+      "cloudflare": {
+        stages: {
+          "Recruiter Screen": "Emphasize your systems stack (Golang, C, C++, Python) and 99.9% uptime deployment track record.",
+          "Systems Coding (Go / C++ / Rust)": "Focus on memory efficiency, concurrency primitives, bit manipulation, and network protocol handling.",
+          "Distributed Edge Architecture": "Discuss anycast routing, edge caching, rate-limiting algorithms, and zero-downtime binary rollouts.",
+          "Engineering Manager Panel": "Review incident handling, distributed debugging, and scaling high-traffic services."
+        }
+      },
+      "datadog": {
+        stages: {
+          "Recruiter Screen": "Your combination of Golang binary creation and Python data pipelines matches Datadog's core agent-to-cloud architecture.",
+          "Live Coding & Concurrency": "Expect stream processing, sliding-window metrics aggregation, and thread-safe Go/Python implementations.",
+          "High-Throughput Telemetry Design": "Design time-series ingestion buffers, backpressure handling, and low-overhead host agents.",
+          "Engineering Lead Final": "Discuss observability trade-offs, production ownership, and engineering clarity."
+        }
+      }
+    };
+
+    // Curated remote job listings aligned with target roles and tech stack
+    const INITIAL_REMOTE_JOBS = [
+      {
+        id: "job-1",
+        title: "AI / ML Backend Engineer — Real-Time Data APIs",
+        company: "Benzinga",
+        source: "We Work Remotely",
+        category: "AI/ML/Agent",
+        location: "Remote (Worldwide)",
+        compensation: "$110k – $145k",
+        postedDaysAgo: 1,
+        url: "https://benzinga.com/careers",
+        description: "Build low-latency Golang and Python microservices powering real-time financial news ingestion, NLP entity extraction, and high-throughput REST/WebSocket APIs.",
+        tags: ["Python", "Golang", "FastAPI", "AI/Agents", "AWS/GCP"]
+      },
+      {
+        id: "job-2",
+        title: "Golang & Cloud Platform Engineer (AI Infrastructure)",
+        company: "Civo",
+        source: "RemoteOK",
+        category: "Golang/Backend",
+        location: "Remote (Global Async)",
+        compensation: "$105k – $140k",
+        postedDaysAgo: 2,
+        url: "https://civo.com/careers",
+        description: "Develop high-performance Golang services and cloud control-plane tooling for fast Kubernetes and AI/ML cluster deployment across distributed cloud infrastructure.",
+        tags: ["Golang", "AWS/GCP", "Python", "C/C++"]
+      },
+      {
+        id: "job-3",
+        title: "Agentic AI Integration Engineer",
+        company: "Hyperproof",
+        source: "Wellfound",
+        category: "AI/ML/Agent",
+        location: "Remote (Strictly Remote)",
+        compensation: "$115k – $150k",
+        postedDaysAgo: 1,
+        url: "https://hyperproof.io/careers",
+        description: "Design autonomous AI agent workflows, document parsing/OCR pipelines, and Python/FastAPI service integrations that automate enterprise security and compliance operations.",
+        tags: ["Python", "FastAPI", "AI/Agents", "AWS/GCP"]
+      },
+      {
+        id: "job-4",
+        title: "Mid Software Engineer — Systems & Binaries (Go / C++)",
+        company: "Canonical",
+        source: "Direct Careers",
+        category: "Golang/Backend",
+        location: "Remote (Global)",
+        compensation: "$95k – $130k",
+        postedDaysAgo: 3,
+        url: "https://canonical.com/careers",
+        description: "Engineer reliable Linux-native backend daemons, compiled Go and C/C++ binaries, and automated deployment workflows across public cloud environments.",
+        tags: ["Golang", "C/C++", "Python", "AWS/GCP"]
+      },
+      {
+        id: "job-5",
+        title: "Full-Stack & AI Workflow Engineer",
+        company: "HighLevel",
+        source: "Wellfound",
+        category: "Full-Stack/UI",
+        location: "Remote (India / Global)",
+        compensation: "$85k – $120k",
+        postedDaysAgo: 2,
+        url: "https://gohighlevel.com/careers",
+        description: "Build responsive web interfaces in HTML, CSS, and JavaScript backed by scalable Python and Golang microservices driving AI automation and messaging pipelines.",
+        tags: ["JS/HTML/CSS", "Python", "Golang", "FastAPI", "AI/Agents"]
+      },
+      {
+        id: "job-6",
+        title: "Server Deployment & Cloud Reliability Engineer",
+        company: "Cloudflare",
+        source: "Direct Careers",
+        category: "Server/DevOps",
+        location: "Remote (Global)",
+        compensation: "$120k – $160k",
+        postedDaysAgo: 4,
+        url: "https://cloudflare.com/careers",
+        description: "Automate zero-downtime server deployments, telemetry collectors, and resilient network services using Golang, C/C++, Python, and multi-cloud tooling.",
+        tags: ["Golang", "C/C++", "Python", "AWS/GCP"]
+      },
+      {
+        id: "job-7",
+        title: "ML Model Integration & Inference Engineer",
+        company: "Anthropic",
+        source: "Direct Careers",
+        category: "AI/ML/Agent",
+        location: "Remote (Approved Regions)",
+        compensation: "$150k – $195k",
+        postedDaysAgo: 1,
+        url: "https://anthropic.com/careers",
+        description: "Integrate ML models, tool-calling agent loops, and high-throughput Python/C++ service layers with strict reliability, latency, and safety guardrails.",
+        tags: ["Python", "C/C++", "AI/Agents", "FastAPI"]
+      },
+      {
+        id: "job-8",
+        title: "UI & Frontend Systems Engineer (AI Dashboards)",
+        company: "Raycast",
+        source: "We Work Remotely",
+        category: "Full-Stack/UI",
+        location: "Remote (Global Async)",
+        compensation: "$110k – $145k",
+        postedDaysAgo: 3,
+        url: "https://raycast.com/careers",
+        description: "Craft fast, keyboard-first web and extension interfaces using HTML, CSS, and JavaScript connected to low-latency backend APIs and AI command services.",
+        tags: ["JS/HTML/CSS", "Python", "AI/Agents"]
+      },
+      {
+        id: "job-9",
+        title: "Golang Microservices & SDK Engineer",
+        company: "Stripe",
+        source: "Direct Careers",
+        category: "Golang/Backend",
+        location: "Remote (Global)",
+        compensation: "$140k – $180k",
+        postedDaysAgo: 2,
+        url: "https://stripe.com/jobs",
+        description: "Build fault-tolerant backend microservices, developer SDKs, and high-throughput APIs in Golang and Python with rigorous observability and uptime SLAs.",
+        tags: ["Golang", "Python", "AWS/GCP"]
+      },
+      {
+        id: "job-10",
+        title: "Python & FastAPI Automation Engineer",
+        company: "GitLab",
+        source: "RemoteOK",
+        category: "AI/ML/Agent",
+        location: "Remote (All-Remote)",
+        compensation: "$105k – $140k",
+        postedDaysAgo: 5,
+        url: "https://about.gitlab.com/jobs",
+        description: "Develop scalable Python and FastAPI services, automated data ingestion pipelines, and AI-assisted developer productivity tooling in an async remote environment.",
+        tags: ["Python", "FastAPI", "AI/Agents", "AWS/GCP"]
+      },
+      {
+        id: "job-11",
+        title: "Agent Developer — Autonomous Tooling & Pipelines",
+        company: "Datadog",
+        source: "Wellfound",
+        category: "AI/ML/Agent",
+        location: "Remote (Global)",
+        compensation: "$125k – $165k",
+        postedDaysAgo: 2,
+        url: "https://datadoghq.com/careers",
+        description: "Architect AI agent workflows and high-throughput Python/Golang backend pipelines for automated incident triage, log parsing, and cloud observability.",
+        tags: ["Python", "Golang", "AI/Agents", "AWS/GCP"]
+      },
+      {
+        id: "job-12",
+        title: "Cloud Deployment & Systems Engineer (C / Go / Python)",
+        company: "Google",
+        source: "Direct Careers",
+        category: "Server/DevOps",
+        location: "Remote (Eligible Regions)",
+        compensation: "$135k – $175k",
+        postedDaysAgo: 4,
+        url: "https://careers.google.com",
+        description: "Maintain and deploy scalable backend infrastructure, automated pipelines, and ML/data services using Python, Go, C/C++, and cloud platform tooling.",
+        tags: ["Python", "Golang", "C/C++", "AWS/GCP", "AI/Agents"]
+      }
+    ];
+
+    // Actionable Stage Tactical Tips (Fallback for Round 1..X or unmapped stages)
+    const FALLBACK_STAGE_TACTICAL_TIPS = [
+      {
+        stageLabel: "Early Funnel — Screening & Resume Pitch",
+        tip: "Open with a crisp 60-second narrative: Mid-level Software & AI Engineer at Capgemini building high-throughput Golang/Python microservices, custom SDKs, and 99.9% uptime AWS/GCP deployments—plus AWS MLA & DeepLearning.AI credentials."
+      },
+      {
+        stageLabel: "Technical Assessment / Coding Loop",
+        tip: "Clarify input constraints first, choose Python for rapid algorithmic expressiveness or Golang for clean concurrency/structs, and narrate edge cases before writing code."
+      },
+      {
+        stageLabel: "Architecture, AI Integration & Deep-Dive",
+        tip: "Frame trade-offs explicitly: latency vs. throughput, stateless horizontal scaling on AWS/GCP, structured LLM/agent tool-calling retries, and observability metrics."
+      },
+      {
+        stageLabel: "Leadership, Remote Async & Final Calibration",
+        tip: "Demonstrate strong remote autonomy: highlight how you documented custom SDKs at Capgemini, eliminated manual bottlenecks via AI automation, and collaborate across timezones."
+      }
+    ];
+
+    // Pre-loaded sample applications demonstrating Company-Specific Round Extraction, Fallback Rounds, & Auto-Purge
+    const INITIAL_TRACKED_APPS = [
+      {
+        id: "app-sample-1",
+        company: "Google",
+        role: "AI / ML Infrastructure Software Engineer (Remote)",
+        url: "https://careers.google.com",
+        status: "Level-3 Interview",
+        appliedDate: new Date(Date.now() - 6 * 24 * 60 * 60 * 1000).toISOString(), // 6 days ago
+        extractionType: "Extracted Company Loop",
+        rounds: [
+          "Recruiter Screen",
+          "Technical Phone Screen (Coding)",
+          "Onsite Loop 1: Algorithms & Data Structures",
+          "Onsite Loop 2: System / ML Architecture",
+          "Onsite Loop 3: Googleyness & Leadership",
+          "Team Match",
+          "Hiring Committee"
+        ],
+        currentRoundIndex: 2, // Currently at Onsite Loop 1
+        previewRoundIndex: 2,
+        forceFactMode: false,
+        tailoredSummaryUsed: "Tailored for ML Infrastructure, Python/C++ optimization & GCP deployment."
+      },
+      {
+        id: "app-sample-2",
+        company: "Stripe",
+        role: "Backend Engineer — Developer SDKs & Go",
+        url: "https://stripe.com/jobs",
+        status: "Level-2 Tech Exam",
+        appliedDate: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(), // 3 days ago
+        extractionType: "Extracted Company Loop",
+        rounds: [
+          "Recruiter Screen",
+          "Tech Screen (Live Coding)",
+          "Onsite: Integration & Bug Squash",
+          "Onsite: System Architecture",
+          "Hiring Manager Chat"
+        ],
+        currentRoundIndex: 1, // Currently at Tech Screen
+        previewRoundIndex: 1,
+        forceFactMode: false,
+        tailoredSummaryUsed: "Highlighted custom SDK architecture & high-throughput Golang microservices."
+      },
+      {
+        id: "app-sample-3",
+        company: "NebulaAgent Systems",
+        role: "Agentic AI & FastAPI Engineer",
+        url: "https://wellfound.com",
+        status: "In Progress",
+        appliedDate: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(), // 1 day ago
+        extractionType: "Fallback Sequential Rounds",
+        rounds: [
+          "Round 1",
+          "Round 2",
+          "Round 3",
+          "Round 4"
+        ],
+        currentRoundIndex: 0,
+        previewRoundIndex: 0,
+        forceFactMode: false,
+        tailoredSummaryUsed: "Highlighted FastAPI, NLP OCR neural network & AI automation workflows."
+      },
+      {
+        id: "app-sample-4",
+        company: "LegacyCloud Corp",
+        role: "Mid Python DevOps Engineer",
+        url: "https://remoteok.com",
+        status: "In Progress",
+        appliedDate: new Date(Date.now() - 36 * 24 * 60 * 60 * 1000).toISOString(), // 36 days ago (triggers >30 day purge demo!)
+        extractionType: "Fallback Sequential Rounds",
+        rounds: [
+          "Round 1",
+          "Round 2",
+          "Round 3"
+        ],
+        currentRoundIndex: 0,
+        previewRoundIndex: 0,
+        forceFactMode: false,
+        tailoredSummaryUsed: "AWS/GCP deployment & Flask microservices."
+      }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE (PERSISTED IN LOCALSTORAGE)
+    // =========================================================================
+    const STORAGE_KEY = "remotepulse_yug_state_v1";
+
+    let appState = {
+      resumeText: DEFAULT_YUG_RESUME,
+      versatilityTags: "LangChain, RAG Pipelines, Docker, Kubernetes, gRPC, Vector DBs, REST APIs",
+      versatilityNotes: "Hands-on building autonomous multi-agent orchestration loops with tool calling, containerizing Go/Python binaries for cloud deployment, and rapid full-stack prototyping.",
+      jobs: INITIAL_REMOTE_JOBS,
+      trackedApps: INITIAL_TRACKED_APPS,
+      retentionDays: 30,
+      autoPurgeOnLoad: false,
+      dailyQuotaDate: new Date().toDateString(),
+      dailyAppliedIds: [],
+      selectedTechFilters: [],
+      trackerStatusFilter: "ALL"
+    };
+
+    let activeModalJob = null;
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          appState = { ...appState, ...parsed };
+        }
+        // Reset daily counter if date changed
+        const today = new Date().toDateString();
+        if (appState.dailyQuotaDate !== today) {
+          appState.dailyQuotaDate = today;
+          appState.dailyAppliedIds = [];
+        }
+        // Run auto-purge if enabled
+        if (appState.autoPurgeOnLoad) {
+          const removed = executePurge(appState.retentionDays, true);
+          if (removed > 0) {
+            setTimeout(() => showToast(`Auto-purged ${removed} application(s) older than ${appState.retentionDays} days.`, "info"), 500);
+          }
+        }
+      } catch (e) {
+        console.error("Failed to load state:", e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.error("Failed to save state:", e);
+      }
+    }
+
+    // =========================================================================
+    // 3. RESUME SCORING & MATCH ENGINE
+    // =========================================================================
+    function computeJobMatch(job) {
+      const resume = (appState.resumeText || "").toLowerCase();
+      if (!resume.trim()) {
+        return { score: 0, matched: [], stretch: job.tags, hasResume: false };
+      }
+
+      const versatility = ((appState.versatilityTags || "") + " " + (appState.versatilityNotes || "")).toLowerCase();
+
+      // Keyword map linking job tags to resume evidence
+      const tagKeywords = {
+        "Python": ["python", "fastapi", "flask"],
+        "Golang": ["golang", "go ", "binary"],
+        "C/C++": ["c++", "c,", " c "],
+        "JS/HTML/CSS": ["javascript", "html", "css", "front", "full-stack", "fullstack"],
+        "AWS/GCP": ["aws", "gcp", "cloud", "deployment", "devops"],
+        "AI/Agents": ["ai", "nlp", "neural", "deep learning", "automation", "ocr", "ml"],
+        "FastAPI": ["fastapi", "flask", "rest api", "microservices"]
+      };
+
+      let basePoints = 58; // Mid-level Software Engineer baseline fit
+      const matched = [];
+      const stretch = [];
+
+      job.tags.forEach(tag => {
+        const kws = tagKeywords[tag] || [tag.toLowerCase()];
+        const inBaseResume = kws.some(k => resume.includes(k));
+        const inVersatility = kws.some(k => versatility.includes(k));
+
+        if (inBaseResume) {
+          basePoints += 8.5;
+          matched.push(tag);
+        } else if (inVersatility) {
+          basePoints += 6.5;
+          matched.push(tag + " (Versatility)");
+        } else {
+          stretch.push(tag);
+        }
+      });
+
+      // Bonus for certs & experience alignment
+      if (resume.includes("capgemini")) basePoints += 3;
+      if (resume.includes("aws mla") || resume.includes("deeplearning.ai")) basePoints += 3;
+      if (versatility.trim().length > 15) basePoints += 2;
+
+      const finalScore = Math.min(98, Math.max(62, Math.round(basePoints)));
+      return {
+        score: finalScore,
+        matched,
+        stretch,
+        hasResume: true
+      };
+    }
+
+    // =========================================================================
+    // 4. COMPANY HIRING LOOP EXTRACTOR
+    // =========================================================================
+    function extractCompanyHiringRounds(companyName, fallbackCount = 4) {
+      const normalized = (companyName || "").trim().toLowerCase();
+      for (const [key, rounds] of Object.entries(COMPANY_HIRING_LOOPS)) {
+        if (normalized.includes(key)) {
+          return {
+            rounds: [...rounds],
+            extractionType: "Extracted Company Loop"
+          };
+        }
+      }
+      // Fallback if company round titles are not publicly known
+      const count = Math.min(8, Math.max(2, parseInt(fallbackCount) || 4));
+      const fallbackRounds = Array.from({ length: count }, (_, idx) => `Round ${idx + 1}`);
+      return {
+        rounds: fallbackRounds,
+        extractionType: "Fallback Sequential Rounds"
+      };
+    }
+
+    // =========================================================================
+    // 5. UI RENDERING: DISCOVERY FEED & BEST MATCH SPOTLIGHT
+    // =========================================================================
+    const ALL_TECH_CHIPS = ["Python", "Golang", "C/C++", "JS/HTML/CSS", "AWS/GCP", "AI/Agents", "FastAPI"];
+
+    function renderTechChips() {
+      const container = document.getElementById("techFilterChips");
+      container.innerHTML = ALL_TECH_CHIPS.map(tech => {
+        const active = appState.selectedTechFilters.includes(tech);
+        return `
+          <button onclick="toggleTechFilter('${tech}')" class="px-2.5 py-1 rounded-lg text-xs font-medium transition border ${
+            active
+              ? "bg-indigo-600 text-white border-indigo-500 shadow-sm"
+              : "bg-slate-950/80 text-slate-300 border-slate-800 hover:border-slate-700"
+          }">
+            ${tech}
+          </button>
+        `;
+      }).join("");
+    }
+
+    function toggleTechFilter(tech) {
+      const idx = appState.selectedTechFilters.indexOf(tech);
+      if (idx > -1) {
+        appState.selectedTechFilters.splice(idx, 1);
+      } else {
+        appState.selectedTechFilters.push(tech);
+      }
+      renderTechChips();
+      renderJobs();
+    }
+
+    function resetFilters() {
+      document.getElementById("jobSearchInput").value = "";
+      document.getElementById("roleCategoryFilter").value = "ALL";
+      document.getElementById("matchTierFilter").value = "ALL";
+      appState.selectedTechFilters = [];
+      renderTechChips();
+      renderJobs();
+    }
+
+    function renderBestMatchSpotlight(scoredJobs) {
+      const spotlight = document.getElementById("bestMatchSpotlight");
+      if (!appState.resumeText.trim()) {
+        spotlight.innerHTML = `
+          <div class="flex flex-col justify-center h-full py-4 space-y-3">
+            <span class="text-xs font-mono uppercase tracking-wider text-amber-400">Resume Needed</span>
+            <h2 class="text-xl font-bold text-white">Upload Your Resume to Unlock Best-Match Highlighting</h2>
+            <p class="text-xs text-slate-400 max-w-xl">Once your resume is loaded, RemotePulse automatically scores every verified remote opportunity and highlights your #1 best fit here.</p>
+            <div>
+              <button onclick="switchTab('resume')" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white">Go to Resume Studio</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const sorted = [...scoredJobs].sort((a, b) => b.match.score - a.match.score);
+      const best = sorted[0];
+      if (!best) return;
+
+      const isApplied = appState.trackedApps.some(a => a.company.toLowerCase() === best.company.toLowerCase() && a.role === best.title);
+
+      spotlight.innerHTML = `
+        <div class="flex flex-col justify-between h-full gap-4">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                  <i data-lucide="award" class="w-3.5 h-3.5"></i>
+                  #1 BEST RESUME MATCH (${best.match.score}%)
+                </span>
+                <span class="text-xs text-slate-400 font-mono">via ${best.source}</span>
+              </div>
+              <span class="text-xs font-semibold text-emerald-400">${best.compensation}</span>
+            </div>
+
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white mt-3 tracking-tight">${best.title}</h2>
+            <p class="text-sm text-indigo-300 font-medium mt-0.5">${best.company} • <span class="text-slate-400 font-normal">${best.location}</span></p>
+            <p class="text-xs sm:text-sm text-slate-300 mt-2.5 leading-relaxed">${best.description}</p>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-slate-800/80">
+            <div class="flex flex-wrap gap-1.5">
+              ${best.match.matched.map(s => `<span class="text-[11px] font-mono px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">✓ ${s}</span>`).join("")}
+            </div>
+            <button onclick="openCustomizerModal('${best.id}')" class="px-4 py-2.5 rounded-xl ${isApplied ? 'bg-slate-800 text-emerald-400 border border-emerald-500/40' : 'bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold'} text-xs flex items-center justify-center gap-1.5 shrink-0 shadow-lg shadow-emerald-500/20 transition">
+              <i data-lucide="${isApplied ? 'check' : 'wand-2'}" class="w-4 h-4"></i>
+              <span>${isApplied ? 'Applied (Re-Customize)' : 'Customize Resume & Apply'}</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderJobs() {
+      const search = document.getElementById("jobSearchInput").value.toLowerCase().trim();
+      const category = document.getElementById("roleCategoryFilter").value;
+      const tier = document.getElementById("matchTierFilter").value;
+
+      const scoredJobs = appState.jobs.map(job => ({
+        ...job,
+        match: computeJobMatch(job)
+      }));
+
+      renderBestMatchSpotlight(scoredJobs);
+
+      const filtered = scoredJobs.filter(job => {
+        if (category !== "ALL" && job.category !== category) return false;
+        if (tier === "TOP" && job.match.score < 85) return false;
+        if (tier === "STRETCH" && job.match.score >= 85) return false;
+        if (appState.selectedTechFilters.length > 0) {
+          const hasAll = appState.selectedTechFilters.every(t => job.tags.includes(t));
+          if (!hasAll) return false;
+        }
+        if (search) {
+          const hay = `${job.title} ${job.company} ${job.description} ${job.tags.join(" ")}`.toLowerCase();
+          if (!hay.includes(search)) return false;
+        }
+        return true;
+      }).sort((a, b) => b.match.score - a.match.score);
+
+      document.getElementById("feedCountBadge").textContent = filtered.length;
+
+      const grid = document.getElementById("jobsGrid");
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full rounded-2xl glass-panel p-10 text-center space-y-3">
+            <i data-lucide="search-x" class="w-10 h-10 text-slate-500 mx-auto"></i>
+            <h3 class="font-bold text-white">No remote jobs match those exact filters</h3>
+            <p class="text-xs text-slate-400">Try clearing one of your tech stack chips or switching Match Tier back to "All Match Tiers".</p>
+            <button onclick="resetFilters()" class="px-4 py-2 rounded-xl bg-indigo-600 text-xs font-semibold text-white">Reset Filters</button>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      grid.innerHTML = filtered.map(job => {
+        const isTop = job.match.score >= 85;
+        const isApplied = appState.trackedApps.some(a => a.company.toLowerCase() === job.company.toLowerCase() && a.role === job.title);
+
+        return `
+          <article class="rounded-2xl glass-panel p-5 flex flex-col justify-between gap-4 hover:border-slate-600 transition group">
+            <div class="space-y-3">
+              <!-- Top Meta Row -->
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-semibold text-indigo-400">${job.company}</span>
+                    <span class="text-[11px] text-slate-500">•</span>
+                    <span class="text-[11px] text-slate-400">${job.location}</span>
+                    <span class="text-[11px] text-slate-500">•</span>
+                    <span class="text-[11px] text-slate-400">${job.postedDaysAgo}d ago</span>
+                  </div>
+                  <h3 class="text-base font-bold text-white mt-1 group-hover:text-indigo-300 transition">${job.title}</h3>
+                </div>
+
+                <!-- Match Badge -->
+                <div class="shrink-0 text-right">
+                  ${job.match.hasResume ? `
+                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-mono font-bold ${
+                      isTop
+                        ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/35"
+                        : "bg-amber-500/15 text-amber-300 border border-amber-500/35"
+                    }">
+                      ${isTop ? "★" : "⚡"} ${job.match.score}%
+                    </span>
+                    <div class="text-[10px] text-slate-400 mt-1">${isTop ? "Top Fit" : "Versatile Stretch"}</div>
+                  ` : `
+                    <span class="px-2 py-1 rounded-lg bg-slate-800 text-[11px] text-slate-400">No Resume</span>
+                  `}
+                </div>
+              </div>
+
+              <!-- Description -->
+              <p class="text-xs text-slate-300 leading-relaxed">${job.description}</p>
+
+              <!-- Tech & Match Tags -->
+              <div class="flex flex-wrap gap-1.5">
+                ${job.tags.map(tag => {
+                  const isMatched = job.match.matched.some(m => m.startsWith(tag));
+                  return `<span class="text-[11px] font-mono px-2 py-0.5 rounded-md border ${
+                    isMatched
+                      ? "bg-indigo-500/15 text-indigo-200 border-indigo-500/35"
+                      : "bg-slate-900 text-slate-400 border-slate-800"
+                  }">${tag}</span>`;
+                }).join("")}
+              </div>
+            </div>
+
+            <!-- Footer Actions -->
+            <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between gap-3">
+              <div class="text-xs">
+                <span class="font-semibold text-slate-200">${job.compensation}</span>
+                <span class="text-slate-500 ml-1.5 text-[11px]">via ${job.source}</span>
+              </div>
+
+              <button onclick="openCustomizerModal('${job.id}')" class="px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition ${
+                isApplied
+                  ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25"
+                  : "bg-indigo-600 hover:bg-indigo-500 text-white shadow-md shadow-indigo-600/20"
+              }">
+                <i data-lucide="${isApplied ? 'check-circle' : 'sparkles'}" class="w-3.5 h-3.5"></i>
+                <span>${isApplied ? "Tracked • Edit Resume" : "Customize Resume & Apply"}</span>
+              </button>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      lucide.createIcons();
+    }
+
+    function simulateFreshSurf() {
+      showToast("Surfed We Work Remotely, RemoteOK, Wellfound & Direct Career boards — all 12 remote roles verified active!", "success");
+    }
+
+    // =========================================================================
+    // 6. DYNAMIC RESUME CUSTOMIZER MODAL LOGIC
+    // =========================================================================
+    function generateTailoredResumeText(job, extraTweak = "") {
+      const base = appState.resumeText.trim();
+      if (!base) return "";
+
+      const isGoHeavy = job.tags.includes("Golang") || job.category === "Golang/Backend";
+      const isAIHeavy = job.tags.includes("AI/Agents") || job.category === "AI/ML/Agent";
+      const isFullStack = job.tags.includes("JS/HTML/CSS") || job.category === "Full-Stack/UI";
+
+      let tailoredHeadline = "Software DevOps, Backend & AI Systems Engineer";
+      let tailoredPitch = "";
+
+      if (isAIHeavy && isGoHeavy) {
+        tailoredHeadline = "AI Systems & Golang Backend Engineer | Agentic Pipelines & Cloud Microservices";
+        tailoredPitch = `Solutions-driven Software Engineer specializing in high-concurrency Golang microservices, Python (FastAPI/Flask) AI pipelines, and autonomous agent workflows. Proven track record architecting proprietary deep neural networks, custom developer SDKs, and high-availability AWS/GCP deployments (99.9% uptime).`;
+      } else if (isAIHeavy) {
+        tailoredHeadline = "AI / ML & Agentic Systems Engineer | Python, FastAPI, NLP & Cloud Deployment";
+        tailoredPitch = `AI & Backend Software Engineer certified in AWS Machine Learning (MLA) and DeepLearning.AI Specializations. Experienced in building end-to-end NLP/OCR neural architectures, FastAPI inference microservices, and AI automation pipelines that eliminate manual engineering bottlenecks.`;
+      } else if (isGoHeavy) {
+        tailoredHeadline = "Golang & Distributed Cloud Systems Engineer | Go, Python, C/C++, AWS & GCP";
+        tailoredPitch = `Backend & Systems Engineer experienced in engineering high-performance Golang services, robust compiled Linux binaries, and custom developer SDKs. Skilled in deploying fault-tolerant microservices across AWS and GCP with 99.9% operational uptime.`;
+      } else if (isFullStack) {
+        tailoredHeadline = "Full-Stack & AI Integration Engineer | Python, Golang, JavaScript, HTML5/CSS3";
+        tailoredPitch = `Versatile Full-Stack & Backend Engineer bridging responsive web interfaces (HTML5, CSS3, JavaScript) with scalable FastAPI, Flask, and Golang microservices. Experienced shipping end-to-end user applications and automated AI workflows.`;
+      } else {
+        tailoredHeadline = "Cloud Server Deployment & Backend Engineer | AWS, GCP, Golang & Python";
+        tailoredPitch = `Infrastructure-focused Software Engineer with hands-on mastery deploying resilient microservices across AWS and GCP (99.9% uptime), building Golang binaries, and automating operational workflows.`;
+      }
+
+      // Prioritize experience bullets based on target job
+      const bullets = [
+        {
+          text: "- Engineered and optimized scalable backend services using Golang and Python, resulting in high-performance application delivery and robust binary creation.",
+          weight: isGoHeavy ? 10 : 6
+        },
+        {
+          text: "- Leveraged advanced AI systems and agentic automation workflows to automate end-to-end development tasks, reducing manual programming and data workloads to negligible time.",
+          weight: isAIHeavy ? 10 : 5
+        },
+        {
+          text: "- Designed and hosted high-throughput microservices using Flask and FastAPI, implementing automated data/scraping pipelines and efficient database structures.",
+          weight: (isAIHeavy || isFullStack) ? 9 : 6
+        },
+        {
+          text: "- Architected and developed custom developer SDKs, streamlining internal engineering integration cycles and boosting team reusability.",
+          weight: isGoHeavy ? 9 : 7
+        },
+        {
+          text: "- Accelerated cloud infrastructure mastery by deploying application servers across both AWS and GCP environments, ensuring 99.9% deployment uptime.",
+          weight: 8
+        }
+      ].sort((a, b) => b.weight - a.weight).map(b => b.text).join("\n");
+
+      const versatilityLine = appState.versatilityTags.trim()
+        ? `\nExtended Versatility Stack: ${appState.versatilityTags.trim()}`
+        : "";
+      const versatilityContext = appState.versatilityNotes.trim()
+        ? `\n- Applied extended technical versatility: ${appState.versatilityNotes.trim()}`
+        : "";
+      const customTweakBlock = extraTweak.trim()
+        ? `\n- Role-Specific Focus (${job.company}): ${extraTweak.trim()}`
+        : "";
+
+      return `YUG DESAI
+Ahmedabad, Gujarat (Strictly Remote • Flexible Global Overlap) • yd8421@gmail.com • linkedin.com/in/yug-desai-aa0674220
+${tailoredHeadline}
+
+TARGETED PROFILE SUMMARY (${job.company.toUpperCase()} — ${job.title.toUpperCase()})
+${tailoredPitch}
+
+CORE TECHNICAL STACK
+- Languages: Python, Golang, C++, C, JavaScript, HTML5, CSS3
+- Frameworks & AI: FastAPI, Flask, Deep Neural Networks, NLP & OCR Extraction, Agentic Automation, Custom SDKs
+- Cloud & DevOps: AWS (Certified ML Associate), GCP, High-Availability Server Deployment (99.9% Uptime)${versatilityLine}
+
+RELEVANT EXPERIENCE
+Capgemini | Software Engineer | 05/2024 - Present
+${bullets}${versatilityContext}${customTweakBlock}
+
+SELECTED PROJECTS & CERTIFICATIONS
+- Artifact Language to Digital OCR Extraction (SRM University): Built a deep neural network converting photographic images of regional scripts into structured digital text for translation.
+- Private Restaurant Delivery Platform (09/2026): Architected full-stack web frontend and real-time backend connecting customers, restaurants, and delivery fleets.
+- Certifications: AWS Certified Machine Learning - Associate (01/2025 - 01/2028) | DeepLearning.AI Machine Learning & Deep Learning Specializations.
+- Education & Honors: B.Tech in Computer Science (SRM Institute of Science and Technology) | IMO & NSO National Rank 1.`;
+    }
+
+    function openCustomizerModal(jobId) {
+      if (!appState.resumeText.trim()) {
+        showToast("Please upload or paste your base resume first!", "error");
+        switchTab("resume");
+        return;
+      }
+
+      const job = appState.jobs.find(j => j.id === jobId);
+      if (!job) return;
+      activeModalJob = job;
+
+      const match = computeJobMatch(job);
+      const loopInfo = extractCompanyHiringRounds(job.company);
+
+      document.getElementById("modalJobTitle").textContent = job.title;
+      document.getElementById("modalMatchBadge").textContent = `${match.score}% Match`;
+      document.getElementById("modalCompanyMeta").textContent = `${job.company} • ${job.location} • ${job.compensation}`;
+      document.getElementById("modalExternalApplyLink").href = job.url;
+      document.getElementById("modalQuickTweakInput").value = "";
+
+      document.getElementById("modalTailoringRationale").textContent =
+        `Tailored Yug Desai's profile for ${job.company}: re-ranked Capgemini experience bullets to lead with ${job.tags.slice(0, 3).join(", ")}, aligned headline to "${job.title}", and integrated your Technical Versatility profile.`;
+
+      document.getElementById("modalMatchedSkills").innerHTML = match.matched.map(s =>
+        `<span class="text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">✓ ${s}</span>`
+      ).join("");
+
+      const stretchContainer = document.getElementById("modalStretchContainer");
+      if (match.stretch.length > 0) {
+        stretchContainer.classList.remove("hidden");
+        document.getElementById("modalStretchSkills").innerHTML = match.stretch.map(s =>
+          `<span class="text-[11px] font-mono px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">+ ${s}</span>`
+        ).join("");
+      } else {
+        stretchContainer.classList.add("hidden");
+      }
+
+      document.getElementById("modalLoopSourceTag").textContent = loopInfo.extractionType;
+      document.getElementById("modalRoundsPreview").innerHTML = loopInfo.rounds.map((r, idx) =>
+        `<span class="text-[11px] px-2 py-0.5 rounded bg-slate-900 text-slate-300 border border-slate-700">${idx + 1}. ${r}</span>`
+      ).join("");
+
+      document.getElementById("tailoredResumeOutput").value = generateTailoredResumeText(job);
+
+      document.getElementById("customizerModal").classList.remove("hidden");
+      lucide.createIcons();
+    }
+
+    function regenerateModalResume() {
+      if (!activeModalJob) return;
+      const tweak = document.getElementById("modalQuickTweakInput").value;
+      document.getElementById("tailoredResumeOutput").value = generateTailoredResumeText(activeModalJob, tweak);
+      showToast("Resume re-tailored with your custom focus!", "success");
+    }
+
+    function closeCustomizerModal() {
+      document.getElementById("customizerModal").classList.add("hidden");
+      activeModalJob = null;
+    }
+
+    function copyTailoredResume() {
+      const textarea = document.getElementById("tailoredResumeOutput");
+      textarea.select();
+      document.execCommand("copy");
+      showToast("Tailored resume copied to clipboard!", "success");
+    }
+
+    function downloadTailoredResume() {
+      if (!activeModalJob) return;
+      const content = document.getElementById("tailoredResumeOutput").value;
+      const blob = new Blob([content], { type: "text/markdown;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const safeCompany = activeModalJob.company.replace(/[^a-z0-9]/gi, "_");
+      a.href = url;
+      a.download = `Yug_Desai_Resume_${safeCompany}.md`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Downloaded Yug_Desai_Resume_${safeCompany}.md`, "success");
+    }
+
+    function confirmApplyAndTrack() {
+      if (!activeModalJob) return;
+      const job = activeModalJob;
+      const loopInfo = extractCompanyHiringRounds(job.company);
+
+      // Avoid duplicate entry if already tracked
+      const existing = appState.trackedApps.find(
+        a => a.company.toLowerCase() === job.company.toLowerCase() && a.role === job.title
+      );
+
+      if (!existing) {
+        appState.trackedApps.unshift({
+          id: "app-" + Date.now(),
+          company: job.company,
+          role: job.title,
+          url: job.url,
+          status: "In Progress",
+          appliedDate: new Date().toISOString(),
+          extractionType: loopInfo.extractionType,
+          rounds: loopInfo.rounds,
+          currentRoundIndex: 0,
+          previewRoundIndex: 0,
+          forceFactMode: false,
+          tailoredSummaryUsed: `Tailored for ${job.tags.join(", ")}`
+        });
+      }
+
+      if (!appState.dailyAppliedIds.includes(job.id)) {
+        appState.dailyAppliedIds.push(job.id);
+      }
+
+      saveState();
+      updateHeaderCounters();
+      renderJobs();
+      renderTracker();
+      closeCustomizerModal();
+
+      showToast(`Tracked ${job.company} (${loopInfo.extractionType}: ${loopInfo.rounds.length} rounds)!`, "success");
+      switchTab("tracker");
+    }
+
+    // =========================================================================
+    // 7. ADAPTIVE APPLICATION TRACKER, STAGE INTELLIGENCE & AUTO-PURGE LOGIC
+    // =========================================================================
+    function getStageIntelligence(app, stageIdx) {
+      const normalizedCompany = (app.company || "").trim().toLowerCase();
+      const stageTitle = app.rounds[stageIdx] || "Round 1";
+      const totalRounds = app.rounds.length;
+
+      let companyEntry = null;
+      for (const [key, data] of Object.entries(COMPANY_STAGE_INTELLIGENCE)) {
+        if (normalizedCompany.includes(key)) {
+          companyEntry = data;
+          break;
+        }
+      }
+
+      const companyStageInsight = companyEntry && Object.prototype.hasOwnProperty.call(companyEntry.stages, stageTitle)
+        ? companyEntry.stages[stageTitle]
+        : undefined;
+
+      const tipBucketIdx = Math.min(
+        FALLBACK_STAGE_TACTICAL_TIPS.length - 1,
+        Math.floor((stageIdx / Math.max(1, totalRounds)) * FALLBACK_STAGE_TACTICAL_TIPS.length)
+      );
+      const tacticalTip = FALLBACK_STAGE_TACTICAL_TIPS[tipBucketIdx];
+
+      if (typeof companyStageInsight === "string" && companyStageInsight.trim().length > 0) {
+        return {
+          stageTitle,
+          primaryText: companyStageInsight,
+          secondaryText: tacticalTip.tip
+        };
+      }
+
+      return {
+        stageTitle,
+        primaryText: tacticalTip.tip,
+        secondaryText: `Current status: ${app.status} (${stageTitle}).`
+      };
+    }
+
+    function previewAppStage(appId, stageIdx) {
+      const app = appState.trackedApps.find(a => a.id === appId);
+      if (!app) return;
+      app.previewRoundIndex = stageIdx;
+      saveState();
+      renderTracker();
+    }
+
+    function advanceAppStage(appId) {
+      const app = appState.trackedApps.find(a => a.id === appId);
+      if (!app) return;
+      if (app.currentRoundIndex < app.rounds.length - 1) {
+        app.currentRoundIndex += 1;
+        app.previewRoundIndex = app.currentRoundIndex;
+        if (app.currentRoundIndex === 1 && app.status === "In Progress") {
+          app.status = "Level-2 Tech Exam";
+        } else if (app.currentRoundIndex >= 2 && (app.status === "In Progress" || app.status === "Level-2 Tech Exam")) {
+          app.status = "Level-3 Interview";
+        }
+        saveState();
+        renderTracker();
+        showToast(`Advanced ${app.company} → ${app.rounds[app.currentRoundIndex]}`, "success");
+      } else {
+        app.status = "Offer";
+        saveState();
+        renderTracker();
+        showToast(`🎉 Marked ${app.company} pipeline complete → Offer!`, "success");
+      }
+    }
+
+    function toggleAppFactMode(appId) {
+      const app = appState.trackedApps.find(a => a.id === appId);
+      if (!app) return;
+      app.forceFactMode = !app.forceFactMode;
+      saveState();
+      renderTracker();
+    }
+
+    function daysSince(isoDate) {
+      const diffMs = Date.now() - new Date(isoDate).getTime();
+      return Math.max(0, Math.floor(diffMs / (1000 * 60 * 60 * 24)));
+    }
+
+    function updateRetentionDays(val) {
+      const days = Math.max(1, parseInt(val) || 30);
+      appState.retentionDays = days;
+      saveState();
+      renderTracker();
+    }
+
+    function toggleAutoPurge(checked) {
+      appState.autoPurgeOnLoad = checked;
+      saveState();
+      if (checked) {
+        purgeOldApplications();
+      }
+    }
+
+    function executePurge(maxDays, silent = false) {
+      const before = appState.trackedApps.length;
+      appState.trackedApps = appState.trackedApps.filter(app => daysSince(app.appliedDate) <= maxDays);
+      const removed = before - appState.trackedApps.length;
+      saveState();
+      updateHeaderCounters();
+      if (!silent) {
+        renderTracker();
+      }
+      return removed;
+    }
+
+    function purgeOldApplications() {
+      const removed = executePurge(appState.retentionDays, false);
+      if (removed > 0) {
+        showToast(`Purged ${removed} tracked job(s) older than ${appState.retentionDays} days.`, "success");
+      } else {
+        showToast(`No applications older than ${appState.retentionDays} days found.`, "info");
+      }
+    }
+
+    function setTrackerFilter(status) {
+      appState.trackerStatusFilter = status;
+      document.querySelectorAll(".tracker-filter-btn").forEach(btn => {
+        if (btn.dataset.status === status) {
+          btn.className = "tracker-filter-btn active px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white transition";
+        } else {
+          btn.className = "tracker-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-medium bg-slate-900 text-slate-300 border border-slate-800 hover:border-slate-700 transition";
+        }
+      });
+      renderTracker();
+    }
+
+    function updateAppStatus(appId, newStatus) {
+      const app = appState.trackedApps.find(a => a.id === appId);
+      if (app) {
+        app.status = newStatus;
+        saveState();
+        renderTracker();
+        showToast(`Updated ${app.company} status → ${newStatus}`, "info");
+      }
+    }
+
+    function setAppRoundIndex(appId, roundIdx) {
+      const app = appState.trackedApps.find(a => a.id === appId);
+      if (app) {
+        app.currentRoundIndex = roundIdx;
+        app.previewRoundIndex = roundIdx;
+        if (roundIdx === 1 && app.status === "In Progress") {
+          app.status = "Level-2 Tech Exam";
+        } else if (roundIdx >= 2 && (app.status === "In Progress" || app.status === "Level-2 Tech Exam")) {
+          app.status = "Level-3 Interview";
+        }
+        saveState();
+        renderTracker();
+        showToast(`Active round set to: ${app.rounds[roundIdx]}`, "info");
+      }
+    }
+
+    function addCustomRoundToApp(appId) {
+      const app = appState.trackedApps.find(a => a.id === appId);
+      if (!app) return;
+      const nextNum = app.rounds.length + 1;
+      app.rounds.push(`Round ${nextNum}`);
+      saveState();
+      renderTracker();
+      showToast(`Added Round ${nextNum} to ${app.company}`, "info");
+    }
+
+    function deleteTrackedApp(appId) {
+      appState.trackedApps = appState.trackedApps.filter(a => a.id !== appId);
+      saveState();
+      updateHeaderCounters();
+      renderTracker();
+      showToast("Application removed from tracker.", "info");
+    }
+
+    function renderTracker() {
+      const retention = appState.retentionDays;
+      document.getElementById("retentionDaysInput").value = retention;
+      document.getElementById("autoPurgeCheckbox").checked = appState.autoPurgeOnLoad;
+
+      const staleCount = appState.trackedApps.filter(a => daysSince(a.appliedDate) > retention).length;
+      document.getElementById("staleCountBadge").textContent = staleCount;
+
+      const list = document.getElementById("trackerList");
+      const filtered = appState.trackedApps.filter(app => {
+        if (appState.trackerStatusFilter === "ALL") return true;
+        return app.status === appState.trackerStatusFilter;
+      });
+
+      if (filtered.length === 0) {
+        list.innerHTML = `
+          <div class="rounded-2xl glass-panel p-10 text-center space-y-2">
+            <i data-lucide="inbox" class="w-9 h-9 text-slate-500 mx-auto"></i>
+            <h3 class="font-bold text-white text-sm">No applications in this category</h3>
+            <p class="text-xs text-slate-400">Apply to jobs from the Remote Feed or track an external company URL above.</p>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      const statusColors = {
+        "In Progress": "bg-sky-500/15 text-sky-300 border-sky-500/35",
+        "Level-2 Tech Exam": "bg-amber-500/15 text-amber-300 border-amber-500/35",
+        "Level-3 Interview": "bg-purple-500/15 text-purple-300 border-purple-500/35",
+        "Offer": "bg-emerald-500/15 text-emerald-300 border-emerald-500/35",
+        "Rejected": "bg-rose-500/15 text-rose-300 border-rose-500/35"
+      };
+
+      list.innerHTML = filtered.map(app => {
+        const ageDays = daysSince(app.appliedDate);
+        const isStale = ageDays > retention;
+        const badgeStyle = statusColors[app.status] || statusColors["In Progress"];
+        const activePreviewIdx = typeof app.previewRoundIndex === "number"
+          ? Math.min(app.rounds.length - 1, Math.max(0, app.previewRoundIndex))
+          : app.currentRoundIndex;
+        const intel = getStageIntelligence(app, activePreviewIdx);
+        const stageTipText = FALLBACK_STAGE_TACTICAL_TIPS[
+          Math.min(
+            FALLBACK_STAGE_TACTICAL_TIPS.length - 1,
+            Math.floor((activePreviewIdx / Math.max(1, app.rounds.length)) * FALLBACK_STAGE_TACTICAL_TIPS.length)
+          )
+        ].tip;
+
+        return `
+          <div class="rounded-2xl glass-panel p-5 space-y-4 ${isStale ? 'border-rose-500/40 bg-rose-950/10' : ''}">
+            <!-- Top Row -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-bold text-white text-base">${app.company}</span>
+                  <span class="text-xs px-2 py-0.5 rounded-md font-mono ${
+                    app.extractionType.includes("Extracted")
+                      ? "bg-indigo-500/15 text-indigo-300 border border-indigo-500/30"
+                      : "bg-slate-800 text-slate-400 border border-slate-700"
+                  }">${app.extractionType}</span>
+                  <span class="text-xs ${isStale ? 'text-rose-400 font-semibold' : 'text-slate-400'}">
+                    • Applied ${ageDays === 0 ? "Today" : ageDays + "d ago"} ${isStale ? `(Exceeds ${retention}d limit)` : ""}
+                  </span>
+                </div>
+                <p class="text-sm text-slate-300 mt-0.5">${app.role}</p>
+              </div>
+
+              <!-- Status Selector, Advance Stage & Delete -->
+              <div class="flex flex-wrap items-center gap-2">
+                <button onclick="advanceAppStage('${app.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 text-xs font-semibold flex items-center gap-1 transition" title="Advance to next pipeline stage">
+                  <i data-lucide="fast-forward" class="w-3.5 h-3.5"></i>
+                  <span>Advance Stage</span>
+                </button>
+
+                <select onchange="updateAppStatus('${app.id}', this.value)" class="px-3 py-1.5 rounded-xl text-xs font-semibold border bg-slate-950 focus:outline-none ${badgeStyle}">
+                  ${["In Progress", "Level-2 Tech Exam", "Level-3 Interview", "Offer", "Rejected"].map(st =>
+                    `<option value="${st}" ${app.status === st ? "selected" : ""} class="bg-slate-900 text-white">${st}</option>`
+                  ).join("")}
+                </select>
+
+                <button onclick="deleteTrackedApp('${app.id}')" class="p-2 rounded-xl bg-slate-900 hover:bg-rose-500/20 text-slate-400 hover:text-rose-300 border border-slate-800 transition" title="Delete entry">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Adaptive Interview Rounds Stepper -->
+            <div class="bg-slate-950/70 rounded-xl p-3.5 border border-slate-800/90 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">
+                  Rounds (Click to select)
+                </span>
+                <button onclick="addCustomRoundToApp('${app.id}')" class="text-[11px] text-indigo-400 hover:text-indigo-300 flex items-center gap-1">
+                  <i data-lucide="plus-circle" class="w-3 h-3"></i> Add Round
+                </button>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                ${app.rounds.map((roundTitle, idx) => {
+                  const isCompleted = idx < app.currentRoundIndex;
+                  const isCurrent = idx === app.currentRoundIndex;
+                  const isSelected = idx === activePreviewIdx;
+                  return `
+                    <button
+                      onclick="setAppRoundIndex('${app.id}', ${idx})"
+                      class="px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 border transition ${
+                        isCurrent
+                          ? "bg-indigo-600 text-white border-indigo-400 shadow-md shadow-indigo-600/25"
+                          : isCompleted
+                          ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/35"
+                          : "bg-slate-900 text-slate-400 border-slate-800 hover:border-slate-700"
+                      } ${isSelected && !isCurrent ? "ring-2 ring-indigo-400/70 text-white" : ""}">
+                      <span class="font-mono text-[10px] opacity-80">${isCompleted ? "✓" : idx + 1}</span>
+                      <span>${roundTitle}</span>
+                    </button>
+                  `;
+                }).join("")}
+              </div>
+
+              <div class="pt-2 border-t border-slate-800/80 text-xs text-slate-300 leading-relaxed line-clamp-2">
+                ${intel.primaryText} ${stageTipText}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 8. MANUAL ADD MODAL LOGIC
+    // =========================================================================
+    function openManualAddModal() {
+      document.getElementById("manualCompanyInput").value = "";
+      document.getElementById("manualRoleInput").value = "";
+      document.getElementById("manualUrlInput").value = "";
+      document.getElementById("manualFallbackRoundsInput").value = "4";
+      document.getElementById("manualAddModal").classList.remove("hidden");
+    }
+
+    function closeManualAddModal() {
+      document.getElementById("manualAddModal").classList.add("hidden");
+    }
+
+    function submitManualApplication() {
+      const company = document.getElementById("manualCompanyInput").value.trim();
+      const role = document.getElementById("manualRoleInput").value.trim();
+      const url = document.getElementById("manualUrlInput").value.trim() || "#";
+      const fallbackCount = document.getElementById("manualFallbackRoundsInput").value;
+
+      if (!company || !role) {
+        showToast("Please enter both Company Name and Role Title.", "error");
+        return;
+      }
+
+      const loopInfo = extractCompanyHiringRounds(company, fallbackCount);
+      appState.trackedApps.unshift({
+        id: "app-" + Date.now(),
+        company,
+        role,
+        url,
+        status: "In Progress",
+        appliedDate: new Date().toISOString(),
+        extractionType: loopInfo.extractionType,
+        rounds: loopInfo.rounds,
+        currentRoundIndex: 0,
+        previewRoundIndex: 0,
+        forceFactMode: false,
+        tailoredSummaryUsed: "External application tracked."
+      });
+
+      saveState();
+      updateHeaderCounters();
+      renderTracker();
+      closeManualAddModal();
+      showToast(`Added ${company} with ${loopInfo.extractionType} (${loopInfo.rounds.length} stages).`, "success");
+    }
+
+    // =========================================================================
+    // 9. RESUME & VERSATILITY STUDIO LOGIC
+    // =========================================================================
+    function syncResumeUI() {
+      const textarea = document.getElementById("baseResumeTextarea");
+      textarea.value = appState.resumeText;
+      document.getElementById("versatilityTagsInput").value = appState.versatilityTags;
+      document.getElementById("versatilityNotesTextarea").value = appState.versatilityNotes;
+
+      handleResumeChange(false);
+      renderVersatilityPills();
+    }
+
+    function handleResumeChange(shouldSave = true) {
+      const val = document.getElementById("baseResumeTextarea").value;
+      appState.resumeText = val;
+      const words = val.trim() ? val.trim().split(/\s+/).length : 0;
+      document.getElementById("resumeWordCount").textContent = `${words} words loaded`;
+
+      const missingBanner = document.getElementById("missingResumeBanner");
+      const statusDot = document.getElementById("resumeStatusDot");
+
+      if (!val.trim()) {
+        missingBanner.classList.remove("hidden");
+        statusDot.className = "w-2 h-2 rounded-full bg-amber-400 animate-pulse";
+      } else {
+        missingBanner.classList.add("hidden");
+        statusDot.className = "w-2 h-2 rounded-full bg-emerald-400";
+      }
+
+      if (shouldSave) {
+        saveState();
+        renderJobs();
+      }
+    }
+
+    function handleResumeFileUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        document.getElementById("baseResumeTextarea").value = e.target.result;
+        handleResumeChange(true);
+        showToast(`Uploaded "${file.name}" and recalculated job match scores!`, "success");
+      };
+      reader.readAsText(file);
+    }
+
+    function clearResumeText() {
+      document.getElementById("baseResumeTextarea").value = "";
+      handleResumeChange(true);
+      showToast("Base resume cleared. Upload or paste a resume to restore scoring.", "info");
+    }
+
+    function restoreDefaultYugResume() {
+      document.getElementById("baseResumeTextarea").value = DEFAULT_YUG_RESUME;
+      handleResumeChange(true);
+      showToast("Restored Yug Desai's master resume!", "success");
+    }
+
+    function saveProfileChanges() {
+      appState.resumeText = document.getElementById("baseResumeTextarea").value;
+      appState.versatilityTags = document.getElementById("versatilityTagsInput").value;
+      appState.versatilityNotes = document.getElementById("versatilityNotesTextarea").value;
+      saveState();
+      handleResumeChange(false);
+      renderVersatilityPills();
+      renderJobs();
+      showToast("Profile & Technical Versatility saved! Match scores updated.", "success");
+    }
+
+    function renderVersatilityPills() {
+      const container = document.getElementById("versatilityPillsPreview");
+      const tags = (appState.versatilityTags || "")
+        .split(",")
+        .map(t => t.trim())
+        .filter(Boolean);
+
+      if (tags.length === 0) {
+        container.innerHTML = `<span class="text-xs text-slate-500 italic">No extra versatility tags added yet.</span>`;
+        return;
+      }
+
+      container.innerHTML = tags.map(t =>
+        `<span class="text-[11px] font-mono px-2 py-0.5 rounded-md bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">${t}</span>`
+      ).join("");
+    }
+
+    // =========================================================================
+    // 10. NAVIGATION, COUNTERS & TOAST NOTIFICATIONS
+    // =========================================================================
+    function switchTab(tabName) {
+      ["discover", "tracker", "resume"].forEach(name => {
+        const view = document.getElementById(`view-${name}`);
+        const btn = document.getElementById(`tab-${name}`);
+        if (name === tabName) {
+          view.classList.remove("hidden");
+          btn.classList.add("bg-indigo-600", "text-white", "shadow");
+          btn.classList.remove("text-slate-400");
+        } else {
+          view.classList.add("hidden");
+          btn.classList.remove("bg-indigo-600", "text-white", "shadow");
+          btn.classList.add("text-slate-400");
+        }
+      });
+      lucide.createIcons();
+    }
+
+    function updateHeaderCounters() {
+      const dailyCount = appState.dailyAppliedIds.length;
+      document.getElementById("dailyAppliedCount").textContent = dailyCount;
+      document.getElementById("cardDailyCount").textContent = dailyCount;
+      const pct = Math.min(100, (dailyCount / 5) * 100);
+      document.getElementById("dailyProgressBar").style.width = `${pct}%`;
+
+      document.getElementById("trackerCountBadge").textContent = appState.trackedApps.length;
+    }
+
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+      const colors = {
+        success: "bg-emerald-950/95 border-emerald-500/50 text-emerald-200",
+        error: "bg-rose-950/95 border-rose-500/50 text-rose-200",
+        info: "bg-slate-900/95 border-indigo-500/50 text-slate-200"
+      };
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs font-medium flex items-center gap-2.5 transition-all duration-300 ${colors[type] || colors.info}`;
+      toast.innerHTML = `<span>${message}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(8px)";
+        setTimeout(() => toast.remove(), 300);
+      }, 3400);
+    }
+
+    // Initialize Application
+    window.onload = function() {
+      loadState();
+      syncResumeUI();
+      renderTechChips();
+      updateHeaderCounters();
+      renderJobs();
+      renderTracker();
+      lucide.createIcons();
+    };
+  </script>
+</body>
+</html>

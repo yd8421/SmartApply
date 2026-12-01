@@ -1,0 +1,119 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Custom workspace identity, target experience level, job filters, versatility skills, daily application target, and retention policy.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Authenticated Firebase UID." },
+        "workspaceName": { "type": "string", "description": "Custom workspace display name." },
+        "preferredExperienceLevel": { "type": "string", "enum": ["ENTRY", "MID", "SENIOR", "STAFF_LEAD", "EXECUTIVE"], "description": "User target experience level." },
+        "targetRoles": { "type": "array", "description": "User-selected target role titles or categories (optional/skippable)." },
+        "onboardingCompleted": { "type": "boolean", "description": "Whether the initial post-login onboarding steps have been completed." },
+        "technicalVersatility": { "type": "string", "description": "Extra cross-domain skills and context beyond the base resume." },
+        "versatilityTags": { "type": "array", "description": "Bounded list of extra skill tags used for searching and applying outside primary domain." },
+        "preferredCategories": { "type": "array", "description": "Selected remote job domains." },
+        "preferredJobTypes": { "type": "array", "description": "Preferred employment types." },
+        "preferredRegion": { "type": "string", "description": "Preferred remote region scope." },
+        "dailyGoal": { "type": "integer", "description": "User-adjustable target applications per day (1-50)." },
+        "retentionDays": { "type": "integer", "description": "Age threshold X in days for dismissing tracked jobs (e.g. 30 or 60)." },
+        "autoDeleteOld": { "type": "boolean", "description": "Whether to automatically dismiss applications older than retentionDays." },
+        "filtersConfigured": { "type": "boolean", "description": "Whether the user has configured custom job filters." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of last update." }
+      },
+      "required": ["userId", "dailyGoal", "retentionDays", "autoDeleteOld", "filtersConfigured", "createdAt", "updatedAt"]
+    },
+    "BaseResume": {
+      "title": "BaseResume",
+      "description": "User resume with declared experience level, extracted skills, and spectrum classification.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase UID." },
+        "title": { "type": "string", "description": "Display title of the resume." },
+        "fileName": { "type": "string", "description": "Source file name or Manual Entry." },
+        "rawText": { "type": "string", "description": "Full resume text." },
+        "experienceLevel": { "type": "string", "enum": ["ENTRY", "MID", "SENIOR", "STAFF_LEAD", "EXECUTIVE"], "description": "Experience level associated with this resume." },
+        "extractedSkills": { "type": "array", "description": "Broad-spectrum skills attached to this resume." },
+        "spectrumCategories": { "type": "array", "description": "Skill spectrum pillars covered by this resume." },
+        "healthStatus": { "type": "string", "enum": ["READY", "EMPTY", "MISALIGNED", "MISGUIDED"], "description": "Resume completeness status." },
+        "auditIssues": { "type": "array", "description": "List of resume notes or gaps detected." },
+        "summary": { "type": "string", "description": "Short summary snippet of the resume." },
+        "primaryResume": { "type": "boolean", "description": "Whether this is the active primary resume." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of last update." }
+      },
+      "required": ["userId", "title", "fileName", "rawText", "experienceLevel", "extractedSkills", "spectrumCategories", "healthStatus", "primaryResume", "createdAt", "updatedAt"]
+    },
+    "TailoredResume": {
+      "title": "TailoredResume",
+      "description": "User-edited custom resume snapshot saved on the go for a remote job application.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase UID." },
+        "baseResumeId": { "type": "string", "description": "Reference ID of the base resume." },
+        "jobId": { "type": "string", "description": "Target remote job identifier." },
+        "jobTitle": { "type": "string", "description": "Target job title." },
+        "companyName": { "type": "string", "description": "Target company name." },
+        "jobUrl": { "type": "string", "description": "Target posting URL." },
+        "tailoredSummary": { "type": "string", "description": "Opening snippet of the saved resume." },
+        "highlightedSkills": { "type": "array", "description": "Skills prioritized for this opportunity." },
+        "customizedBullets": { "type": "array", "description": "Optional key points." },
+        "versatilityBridgeNote": { "type": "string", "description": "Experience level / versatility alignment note." },
+        "fullMarkdownText": { "type": "string", "description": "Full saved resume document." },
+        "estimatedMatchScore": { "type": "integer", "description": "Match score percentage (0-100)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of last update." }
+      },
+      "required": ["userId", "baseResumeId", "jobId", "jobTitle", "companyName", "tailoredSummary", "highlightedSkills", "customizedBullets", "fullMarkdownText", "estimatedMatchScore", "createdAt", "updatedAt"]
+    },
+    "JobApplication": {
+      "title": "JobApplication",
+      "description": "Tracked remote job application with exact company interview loop steps, stage tips, and pass/rejection feedback.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase UID." },
+        "jobId": { "type": "string", "description": "Surfed job ID or manual key." },
+        "jobTitle": { "type": "string", "description": "Applied role title." },
+        "companyName": { "type": "string", "description": "Company name." },
+        "jobUrl": { "type": "string", "description": "Posting URL." },
+        "sourceName": { "type": "string", "description": "Website source." },
+        "remoteScope": { "type": "string", "description": "Remote location eligibility." },
+        "salaryText": { "type": "string", "description": "Compensation range if listed." },
+        "tailoredResumeId": { "type": "string", "description": "Associated saved custom resume ID if any." },
+        "matchScore": { "type": "integer", "description": "Match percentage at time of application." },
+        "appliedDateKey": { "type": "string", "description": "Local YYYY-MM-DD key for daily goal tracking." },
+        "appliedAtEpochMs": { "type": "integer", "description": "Epoch milliseconds of application." },
+        "rounds": { "type": "array", "description": "Ordered list of company interview round objects with done flag and stage insights." },
+        "totalCompanyRounds": { "type": "integer", "description": "Exact total rounds specified by the company." },
+        "activeRoundTitle": { "type": "string", "description": "Current active round title shown on dashboard." },
+        "activeRoundStatus": { "type": "string", "enum": ["IN_PROGRESS", "YET_TO_START", "START_ASSESSMENT", "COMPLETED", "PASSED", "REJECTED", "DISMISSED"], "description": "Status of the active round." },
+        "roundTitlesExtracted": { "type": "boolean", "description": "True if AI extracted company-specific round names and insights." },
+        "outcomeStatus": { "type": "string", "enum": ["ACTIVE", "PASSED", "REJECTED", "DISMISSED"], "description": "Overall interview loop outcome." },
+        "outcomeFeedback": { "type": "string", "description": "AI-generated congratulations or positive reaffirmation and stage feedback." },
+        "failedRoundTitle": { "type": "string", "description": "Stage title where the candidate received a rejection, if applicable." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of last update." }
+      },
+      "required": ["userId", "jobTitle", "companyName", "appliedDateKey", "appliedAtEpochMs", "rounds", "activeRoundTitle", "activeRoundStatus", "roundTitlesExtracted", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Per-user configuration, workspace identity, experience level, job filters, versatility, and retention settings."
+    },
+    "/users/{userId}/resumes/{resumeId}": {
+      "schema": { "$ref": "#/entities/BaseResume" },
+      "description": "User resumes with broad-spectrum skills, experience level, and audit health."
+    },
+    "/users/{userId}/tailoredResumes/{tailoredId}": {
+      "schema": { "$ref": "#/entities/TailoredResume" },
+      "description": "User-saved custom resume snapshots for specific remote applications."
+    },
+    "/users/{userId}/applications/{applicationId}": {
+      "schema": { "$ref": "#/entities/JobApplication" },
+      "description": "Tracked job applications with extracted or fallback interview round statuses."
+    }
+  }
+}

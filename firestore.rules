@@ -1,0 +1,267 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidStringList(listVal, maxItems) {
+      return listVal is list &&
+             listVal.size() <= maxItems &&
+             (listVal.size() == 0 || listVal[0] is string);
+    }
+
+    function isValidRoundStatus(status) {
+      return status in ['IN_PROGRESS', 'YET_TO_START', 'START_ASSESSMENT', 'COMPLETED', 'PASSED', 'REJECTED', 'DISMISSED'];
+    }
+
+    function isValidOutcomeStatus(status) {
+      return status in ['ACTIVE', 'PASSED', 'REJECTED', 'DISMISSED'];
+    }
+
+    function isValidExperienceLevel(level) {
+      return level in ['ENTRY', 'MID', 'SENIOR', 'STAFF_LEAD', 'EXECUTIVE'];
+    }
+
+    function isValidHealthStatus(status) {
+      return status in ['READY', 'EMPTY', 'MISALIGNED', 'MISGUIDED'];
+    }
+
+    function isValidUserProfile(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             (!('workspaceName' in data) || (data.workspaceName is string && data.workspaceName.size() <= 80)) &&
+             (!('preferredExperienceLevel' in data) || isValidExperienceLevel(data.preferredExperienceLevel)) &&
+             (!('targetRoles' in data) || isValidStringList(data.targetRoles, 15)) &&
+             (!('onboardingCompleted' in data) || data.onboardingCompleted is bool) &&
+             (!('technicalVersatility' in data) || (data.technicalVersatility is string && data.technicalVersatility.size() <= 8000)) &&
+             (!('versatilityTags' in data) || isValidStringList(data.versatilityTags, 35)) &&
+             (!('preferredCategories' in data) || isValidStringList(data.preferredCategories, 20)) &&
+             (!('preferredJobTypes' in data) || isValidStringList(data.preferredJobTypes, 10)) &&
+             (!('preferredRegion' in data) || (data.preferredRegion is string && data.preferredRegion.size() <= 80)) &&
+             data.dailyGoal is int && data.dailyGoal >= 1 && data.dailyGoal <= 50 &&
+             data.retentionDays is int && data.retentionDays >= 1 && data.retentionDays <= 365 &&
+             data.autoDeleteOld is bool &&
+             data.filtersConfigured is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidBaseResume(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+             data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 160 &&
+             data.rawText is string && data.rawText.size() >= 1 && data.rawText.size() <= 30000 &&
+             isValidExperienceLevel(data.experienceLevel) &&
+             isValidStringList(data.extractedSkills, 60) &&
+             isValidStringList(data.spectrumCategories, 10) &&
+             isValidHealthStatus(data.healthStatus) &&
+             (!('auditIssues' in data) || isValidStringList(data.auditIssues, 12)) &&
+             (!('summary' in data) || (data.summary is string && data.summary.size() <= 3000)) &&
+             data.primaryResume is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidTailoredResume(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.baseResumeId is string && data.baseResumeId.size() <= 128 &&
+             data.jobId is string && data.jobId.size() >= 1 && data.jobId.size() <= 128 &&
+             data.jobTitle is string && data.jobTitle.size() >= 1 && data.jobTitle.size() <= 200 &&
+             data.companyName is string && data.companyName.size() >= 1 && data.companyName.size() <= 140 &&
+             (!('jobUrl' in data) || (data.jobUrl is string && data.jobUrl.size() <= 600)) &&
+             data.tailoredSummary is string && data.tailoredSummary.size() >= 1 && data.tailoredSummary.size() <= 4000 &&
+             isValidStringList(data.highlightedSkills, 60) &&
+             isValidStringList(data.customizedBullets, 35) &&
+             (!('versatilityBridgeNote' in data) || (data.versatilityBridgeNote is string && data.versatilityBridgeNote.size() <= 3000)) &&
+             data.fullMarkdownText is string && data.fullMarkdownText.size() >= 1 && data.fullMarkdownText.size() <= 35000 &&
+             data.estimatedMatchScore is int && data.estimatedMatchScore >= 0 && data.estimatedMatchScore <= 100 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidJobApplication(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             (!('jobId' in data) || (data.jobId is string && data.jobId.size() <= 128)) &&
+             data.jobTitle is string && data.jobTitle.size() >= 1 && data.jobTitle.size() <= 200 &&
+             data.companyName is string && data.companyName.size() >= 1 && data.companyName.size() <= 140 &&
+             (!('jobUrl' in data) || (data.jobUrl is string && data.jobUrl.size() <= 600)) &&
+             (!('sourceName' in data) || (data.sourceName is string && data.sourceName.size() <= 80)) &&
+             (!('remoteScope' in data) || (data.remoteScope is string && data.remoteScope.size() <= 140)) &&
+             (!('salaryText' in data) || (data.salaryText is string && data.salaryText.size() <= 140)) &&
+             (!('tailoredResumeId' in data) || (data.tailoredResumeId is string && data.tailoredResumeId.size() <= 128)) &&
+             (!('matchScore' in data) || (data.matchScore is int && data.matchScore >= 0 && data.matchScore <= 100)) &&
+             data.appliedDateKey is string && data.appliedDateKey.size() >= 8 && data.appliedDateKey.size() <= 20 &&
+             data.appliedAtEpochMs is int && data.appliedAtEpochMs > 0 &&
+             data.rounds is list && data.rounds.size() >= 1 && data.rounds.size() <= 15 && data.rounds[0] is map &&
+             (!('totalCompanyRounds' in data) || (data.totalCompanyRounds is int && data.totalCompanyRounds >= 1 && data.totalCompanyRounds <= 15)) &&
+             data.activeRoundTitle is string && data.activeRoundTitle.size() >= 1 && data.activeRoundTitle.size() <= 140 &&
+             isValidRoundStatus(data.activeRoundStatus) &&
+             data.roundTitlesExtracted is bool &&
+             (!('outcomeStatus' in data) || isValidOutcomeStatus(data.outcomeStatus)) &&
+             (!('outcomeFeedback' in data) || (data.outcomeFeedback is string && data.outcomeFeedback.size() <= 4000)) &&
+             (!('failedRoundTitle' in data) || (data.failedRoundTitle is string && data.failedRoundTitle.size() <= 140)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll(['userId', 'dailyGoal', 'retentionDays', 'autoDeleteOld', 'filtersConfigured', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'workspaceName', 'preferredExperienceLevel',
+                         'targetRoles', 'onboardingCompleted',
+                         'technicalVersatility', 'versatilityTags',
+                         'preferredCategories', 'preferredJobTypes', 'preferredRegion',
+                         'dailyGoal', 'retentionDays', 'autoDeleteOld', 'filtersConfigured',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidUserProfile(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'workspaceName', 'preferredExperienceLevel',
+                         'targetRoles', 'onboardingCompleted',
+                         'technicalVersatility', 'versatilityTags',
+                         'preferredCategories', 'preferredJobTypes', 'preferredRegion',
+                         'dailyGoal', 'retentionDays', 'autoDeleteOld', 'filtersConfigured',
+                         'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /resumes/{resumeId} {
+        allow get: if isOwner(userId) && isValidId(resumeId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(resumeId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'title', 'fileName', 'rawText', 'experienceLevel',
+                           'extractedSkills', 'spectrumCategories', 'healthStatus',
+                           'primaryResume', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'title', 'fileName', 'rawText', 'experienceLevel',
+                           'extractedSkills', 'spectrumCategories', 'healthStatus', 'auditIssues',
+                           'summary', 'primaryResume', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidBaseResume(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(resumeId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidBaseResume(incoming()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'title', 'fileName', 'rawText', 'experienceLevel',
+                           'extractedSkills', 'spectrumCategories', 'healthStatus', 'auditIssues',
+                           'summary', 'primaryResume', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(resumeId);
+      }
+
+      match /tailoredResumes/{tailoredId} {
+        allow get: if isOwner(userId) && isValidId(tailoredId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(tailoredId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'baseResumeId', 'jobId', 'jobTitle', 'companyName',
+                           'tailoredSummary', 'highlightedSkills', 'customizedBullets',
+                           'fullMarkdownText', 'estimatedMatchScore', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'baseResumeId', 'jobId', 'jobTitle', 'companyName', 'jobUrl',
+                           'tailoredSummary', 'highlightedSkills', 'customizedBullets',
+                           'versatilityBridgeNote', 'fullMarkdownText', 'estimatedMatchScore',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidTailoredResume(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(tailoredId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidTailoredResume(incoming()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'tailoredSummary', 'highlightedSkills', 'customizedBullets',
+                           'versatilityBridgeNote', 'fullMarkdownText', 'estimatedMatchScore',
+                           'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(tailoredId);
+      }
+
+      match /applications/{applicationId} {
+        allow get: if isOwner(userId) && isValidId(applicationId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(applicationId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'jobTitle', 'companyName', 'appliedDateKey',
+                           'appliedAtEpochMs', 'rounds', 'activeRoundTitle',
+                           'activeRoundStatus', 'roundTitlesExtracted', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'jobId', 'jobTitle', 'companyName', 'jobUrl',
+                           'sourceName', 'remoteScope', 'salaryText', 'tailoredResumeId',
+                           'matchScore', 'appliedDateKey', 'appliedAtEpochMs', 'rounds',
+                           'totalCompanyRounds', 'activeRoundTitle', 'activeRoundStatus',
+                           'roundTitlesExtracted', 'outcomeStatus', 'outcomeFeedback',
+                           'failedRoundTitle', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidJobApplication(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(applicationId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidJobApplication(incoming()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'tailoredResumeId', 'rounds', 'totalCompanyRounds',
+                           'activeRoundTitle', 'activeRoundStatus', 'roundTitlesExtracted',
+                           'outcomeStatus', 'outcomeFeedback', 'failedRoundTitle', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(applicationId);
+      }
+    }
+  }
+}

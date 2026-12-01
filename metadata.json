@@ -1,0 +1,6 @@
+{
+  "name": "SmartApply",
+  "description": "Custom workspace login, remote job discovery with AI match ranking, broad-spectrum and experience-level resume verification, and dynamic interview round tracking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
