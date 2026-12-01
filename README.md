@@ -1,4 +1,4 @@
-SmartApply
+###SmartApply
 Pre-Loaded Profile & Resume Guardrail (Resume & Versatility tab): Loaded with your resume (Capgemini Software Engineer, B.Tech CS at SRM, AWS MLA & DeepLearning.AI certifications, Golang/Python/C++/C/Web stack), plus a Technical Versatility & Extra Context panel to boost stretch roles and a missing-resume check if cleared.
 
 Curated Remote Feed & Best-Match Spotlight (Remote Feed tab): Highlights your #1 Best Resume Match at the top, filters across your target roles and tech stack, and tracks your 0 / 5 Applied Today sprint quota.
