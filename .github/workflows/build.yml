@@ -47,9 +47,9 @@ jobs:
         run: |
           if [ -f ./gradlew ]; then
             chmod +x gradlew
-            ./gradlew assembleDebug --no-configuration-cache -Pksp.useKSP2=false
+            ./gradlew assembleDebug --no-configuration-cache
           else
-            gradle assembleDebug --no-configuration-cache -Pksp.useKSP2=false
+            gradle assembleDebug --no-configuration-cache
           fi
 
       - name: Upload Debug APK
