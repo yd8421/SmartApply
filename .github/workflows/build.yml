@@ -40,9 +40,9 @@ jobs:
         run: |
           if [ -f ./gradlew ]; then
             chmod +x gradlew
-            ./gradlew assembleDebug
+            ./gradlew assembleDebug --no-configuration-cache
           else
-            gradle assembleDebug
+            gradle assembleDebug --no-configuration-cache
           fi
 
       - name: Upload Debug APK
