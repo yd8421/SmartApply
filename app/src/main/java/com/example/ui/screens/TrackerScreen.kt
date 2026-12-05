@@ -56,7 +56,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -68,29 +67,33 @@ import com.example.model.ApplicationStatus
 import com.example.model.RemotePulseUiState
 import com.example.model.TrackedApplicationUi
 import com.example.ui.components.GlassPanelCard
-import com.example.ui.theme.Amber300
-import com.example.ui.theme.Amber500
-import com.example.ui.theme.Emerald300
-import com.example.ui.theme.Emerald400
-import com.example.ui.theme.Emerald500
-import com.example.ui.theme.Indigo300
-import com.example.ui.theme.Indigo400
-import com.example.ui.theme.Indigo500
-import com.example.ui.theme.Indigo600
+import com.example.ui.theme.Azure700
+import com.example.ui.theme.AzureBorder
+import com.example.ui.theme.AzureSoft
+import com.example.ui.theme.BorderHairline
+import com.example.ui.theme.BorderSubtle
+import com.example.ui.theme.Cobalt600
+import com.example.ui.theme.Cobalt700
+import com.example.ui.theme.CobaltBorder
+import com.example.ui.theme.CobaltSoft
+import com.example.ui.theme.Coral600
+import com.example.ui.theme.Coral700
+import com.example.ui.theme.CoralBorder
+import com.example.ui.theme.CoralSoft
+import com.example.ui.theme.InkMuted
+import com.example.ui.theme.InkPrimary
+import com.example.ui.theme.InkSecondary
 import com.example.ui.theme.JetBrainsMonoFamily
-import com.example.ui.theme.Rose300
-import com.example.ui.theme.Rose400
-import com.example.ui.theme.Rose500
-import com.example.ui.theme.Sky300
-import com.example.ui.theme.Sky400
-import com.example.ui.theme.Slate200
-import com.example.ui.theme.Slate300
-import com.example.ui.theme.Slate400
-import com.example.ui.theme.Slate500
-import com.example.ui.theme.Slate700
-import com.example.ui.theme.Slate800
-import com.example.ui.theme.Slate900
-import com.example.ui.theme.Slate950
+import com.example.ui.theme.Mint600
+import com.example.ui.theme.Mint700
+import com.example.ui.theme.MintBorder
+import com.example.ui.theme.MintSoft
+import com.example.ui.theme.PureWhite
+import com.example.ui.theme.SurfaceMuted
+import com.example.ui.theme.WarmAmber600
+import com.example.ui.theme.WarmAmber700
+import com.example.ui.theme.WarmAmberBorder
+import com.example.ui.theme.WarmAmberSoft
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -133,33 +136,32 @@ fun TrackerScreen(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            // Tracker Header & Configurable Auto-Dismiss Controls (Step 8)
             item {
                 GlassPanelCard {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Icon(Icons.Rounded.Layers, contentDescription = null, tint = Indigo400, modifier = Modifier.size(20.dp))
+                        Icon(Icons.Rounded.Layers, contentDescription = null, tint = Cobalt600, modifier = Modifier.size(20.dp))
                         Text(
                             text = "Company Hiring Loop Tracker",
                             style = MaterialTheme.typography.titleLarge,
-                            color = Color.White
+                            color = InkPrimary
                         )
                     }
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "Tracks exact company interview rounds extracted in parallel after applying, surfaces stage prep insights, and dismisses stale applications after X days.",
+                        text = "Tracks exact company rounds, provides step-by-step insights, and dismisses stale applications after X days.",
                         style = MaterialTheme.typography.bodySmall,
-                        color = Slate400
+                        color = InkSecondary
                     )
 
                     Spacer(modifier = Modifier.height(14.dp))
 
                     Surface(
                         shape = RoundedCornerShape(14.dp),
-                        color = Slate950.copy(alpha = 0.9f),
-                        border = BorderStroke(1.dp, Slate800),
+                        color = SurfaceMuted,
+                        border = BorderStroke(1.dp, BorderHairline),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
@@ -171,8 +173,8 @@ fun TrackerScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                Icon(Icons.Rounded.DeleteOutline, contentDescription = null, tint = Rose400, modifier = Modifier.size(18.dp))
-                                Text("Dismiss >", style = MaterialTheme.typography.bodySmall, color = Slate300)
+                                Icon(Icons.Rounded.DeleteOutline, contentDescription = null, tint = Coral600, modifier = Modifier.size(18.dp))
+                                Text("Dismiss >", style = MaterialTheme.typography.bodySmall, color = InkSecondary)
                                 OutlinedTextField(
                                     value = daysText,
                                     onValueChange = { input ->
@@ -183,26 +185,26 @@ fun TrackerScreen(
                                     singleLine = true,
                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                     colors = OutlinedTextFieldDefaults.colors(
-                                        focusedContainerColor = Slate900,
-                                        unfocusedContainerColor = Slate900,
-                                        focusedBorderColor = Indigo500,
-                                        unfocusedBorderColor = Slate700,
-                                        focusedTextColor = Color.White,
-                                        unfocusedTextColor = Color.White
+                                        focusedContainerColor = PureWhite,
+                                        unfocusedContainerColor = PureWhite,
+                                        focusedBorderColor = Cobalt600,
+                                        unfocusedBorderColor = BorderSubtle,
+                                        focusedTextColor = InkPrimary,
+                                        unfocusedTextColor = InkPrimary
                                     ),
                                     modifier = Modifier
                                         .width(68.dp)
                                         .testTag("retention_days_input")
                                 )
-                                Text("days", style = MaterialTheme.typography.bodySmall, color = Slate400)
+                                Text("days", style = MaterialTheme.typography.bodySmall, color = InkMuted)
                                 Spacer(modifier = Modifier.weight(1f))
                                 OutlinedButton(
                                     onClick = onPurgeStale,
                                     shape = RoundedCornerShape(10.dp),
-                                    border = BorderStroke(1.dp, Rose500.copy(alpha = 0.35f)),
+                                    border = BorderStroke(1.dp, CoralBorder),
                                     colors = ButtonDefaults.outlinedButtonColors(
-                                        containerColor = Rose500.copy(alpha = 0.15f),
-                                        contentColor = Rose300
+                                        containerColor = CoralSoft,
+                                        contentColor = Coral700
                                     ),
                                     modifier = Modifier
                                         .height(48.dp)
@@ -226,16 +228,16 @@ fun TrackerScreen(
                                         },
                                         label = { Text("${preset}d preset", style = MaterialTheme.typography.labelSmall) },
                                         colors = FilterChipDefaults.filterChipColors(
-                                            containerColor = Slate900,
-                                            labelColor = Slate300,
-                                            selectedContainerColor = Indigo600,
-                                            selectedLabelColor = Color.White
+                                            containerColor = PureWhite,
+                                            labelColor = InkSecondary,
+                                            selectedContainerColor = Cobalt600,
+                                            selectedLabelColor = PureWhite
                                         ),
                                         border = FilterChipDefaults.filterChipBorder(
                                             enabled = true,
                                             selected = active,
-                                            borderColor = Slate800,
-                                            selectedBorderColor = Indigo400
+                                            borderColor = BorderHairline,
+                                            selectedBorderColor = Cobalt600
                                         )
                                     )
                                 }
@@ -258,14 +260,14 @@ fun TrackerScreen(
                                 checked = state.profile.autoPurgeOnLoad,
                                 onCheckedChange = onToggleAutoPurge,
                                 colors = CheckboxDefaults.colors(
-                                    checkedColor = Indigo500,
-                                    uncheckedColor = Slate500
+                                    checkedColor = Cobalt600,
+                                    uncheckedColor = InkMuted
                                 )
                             )
                             Text(
                                 text = "Auto-dismiss stale on load",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = Slate300
+                                color = InkSecondary
                             )
                         }
 
@@ -273,8 +275,8 @@ fun TrackerScreen(
                             onClick = onOpenManualAddModal,
                             shape = RoundedCornerShape(12.dp),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = Indigo600,
-                                contentColor = Color.White
+                                containerColor = Cobalt600,
+                                contentColor = PureWhite
                             ),
                             modifier = Modifier
                                 .height(48.dp)
@@ -288,7 +290,6 @@ fun TrackerScreen(
                 }
             }
 
-            // Status Filter Pills
             item {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(ApplicationStatus.entries) { status ->
@@ -305,16 +306,16 @@ fun TrackerScreen(
                                 )
                             },
                             colors = FilterChipDefaults.filterChipColors(
-                                containerColor = Slate900,
-                                labelColor = Slate300,
-                                selectedContainerColor = Indigo600,
-                                selectedLabelColor = Color.White
+                                containerColor = PureWhite,
+                                labelColor = InkSecondary,
+                                selectedContainerColor = Cobalt600,
+                                selectedLabelColor = PureWhite
                             ),
                             border = FilterChipDefaults.filterChipBorder(
                                 enabled = true,
                                 selected = active,
-                                borderColor = Slate800,
-                                selectedBorderColor = Indigo500
+                                borderColor = BorderHairline,
+                                selectedBorderColor = Cobalt600
                             )
                         )
                     }
@@ -331,12 +332,12 @@ fun TrackerScreen(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Icon(Icons.Rounded.Inbox, contentDescription = null, tint = Slate500, modifier = Modifier.size(36.dp))
-                            Text("No applications in this category", style = MaterialTheme.typography.titleSmall, color = Color.White)
+                            Icon(Icons.Rounded.Inbox, contentDescription = null, tint = InkMuted, modifier = Modifier.size(36.dp))
+                            Text("No applications in this category", style = MaterialTheme.typography.titleSmall, color = InkPrimary)
                             Text(
-                                text = "Apply from the Remote Feed or log an external role above to auto-extract its hiring rounds.",
+                                text = "Apply from the Remote Feed or log an external role above to extract its hiring rounds.",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = Slate400
+                                color = InkSecondary
                             )
                         }
                     }
@@ -377,19 +378,19 @@ private fun TrackedApplicationCard(
     val selectedRound = app.rounds.getOrNull(app.selectedRoundIndex) ?: app.rounds.firstOrNull()
 
     val (statusLabel, statusTint, statusBorder) = when (app.outcomeStatus) {
-        "PASSED" -> Triple("Passed / Offer", Emerald300, Emerald500.copy(alpha = 0.45f))
-        "REJECTED" -> Triple("Didn't Pass", Rose300, Rose500.copy(alpha = 0.45f))
-        else -> Triple("$doneCount/${app.totalCompanyRounds} Rounds Done", Sky300, Sky400.copy(alpha = 0.38f))
+        "PASSED" -> Triple("Passed / Offer", Mint700, MintBorder)
+        "REJECTED" -> Triple("Didn't Pass", Coral700, CoralBorder)
+        else -> Triple("$doneCount/${app.totalCompanyRounds} Rounds Done", Azure700, AzureBorder)
     }
 
     GlassPanelCard(
         borderColor = when {
-            isStale -> Rose500.copy(alpha = 0.45f)
-            app.outcomeStatus == "PASSED" -> Emerald500.copy(alpha = 0.5f)
-            app.outcomeStatus == "REJECTED" -> Amber500.copy(alpha = 0.4f)
-            else -> Slate700.copy(alpha = 0.6f)
+            isStale -> CoralBorder
+            app.outcomeStatus == "PASSED" -> MintBorder
+            app.outcomeStatus == "REJECTED" -> WarmAmberBorder
+            else -> BorderHairline
         },
-        containerColor = if (isStale) Color(0xFF1A0F18) else Slate900.copy(alpha = 0.9f),
+        containerColor = if (isStale) CoralSoft.copy(alpha = 0.55f) else PureWhite,
         modifier = Modifier.testTag("tracked_app_card_${app.id}")
     ) {
         Row(
@@ -405,20 +406,20 @@ private fun TrackedApplicationCard(
                     Text(
                         text = app.company,
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                        color = Color.White
+                        color = InkPrimary
                     )
                     Surface(
                         shape = RoundedCornerShape(6.dp),
-                        color = if (app.roundTitlesExtracted) Indigo500.copy(alpha = 0.16f) else Slate800,
+                        color = if (app.roundTitlesExtracted) CobaltSoft else SurfaceMuted,
                         border = BorderStroke(
                             1.dp,
-                            if (app.roundTitlesExtracted) Indigo500.copy(alpha = 0.35f) else Slate700
+                            if (app.roundTitlesExtracted) CobaltBorder else BorderHairline
                         )
                     ) {
                         Text(
                             text = app.extractionType,
                             style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
-                            color = if (app.roundTitlesExtracted) Indigo300 else Slate400,
+                            color = if (app.roundTitlesExtracted) Cobalt700 else InkMuted,
                             modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
                         )
                     }
@@ -426,7 +427,7 @@ private fun TrackedApplicationCard(
                 Text(
                     text = app.role,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = Slate300
+                    color = InkSecondary
                 )
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -441,11 +442,11 @@ private fun TrackedApplicationCard(
                         style = MaterialTheme.typography.bodySmall.copy(
                             fontWeight = if (isStale) FontWeight.SemiBold else FontWeight.Normal
                         ),
-                        color = if (isStale) Rose400 else Slate400
+                        color = if (isStale) Coral700 else InkMuted
                     )
                     Surface(
                         shape = RoundedCornerShape(6.dp),
-                        color = Slate950,
+                        color = PureWhite,
                         border = BorderStroke(1.dp, statusBorder)
                     ) {
                         Text(
@@ -465,9 +466,9 @@ private fun TrackedApplicationCard(
                     modifier = Modifier.size(48.dp)
                 ) {
                     if (app.isExtractingLoop) {
-                        CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp, color = Indigo400)
+                        CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp, color = Cobalt600)
                     } else {
-                        Icon(Icons.Rounded.Refresh, contentDescription = "Re-extract company rounds", tint = Indigo300)
+                        Icon(Icons.Rounded.Refresh, contentDescription = "Re-extract company rounds", tint = Cobalt600)
                     }
                 }
                 IconButton(
@@ -476,7 +477,7 @@ private fun TrackedApplicationCard(
                         .size(48.dp)
                         .testTag("delete_app_${app.id}")
                 ) {
-                    Icon(Icons.Rounded.DeleteOutline, contentDescription = "Dismiss application", tint = Slate400)
+                    Icon(Icons.Rounded.DeleteOutline, contentDescription = "Dismiss application", tint = InkMuted)
                 }
             }
         }
@@ -485,8 +486,8 @@ private fun TrackedApplicationCard(
             Spacer(modifier = Modifier.height(8.dp))
             Surface(
                 shape = RoundedCornerShape(10.dp),
-                color = Indigo500.copy(alpha = 0.14f),
-                border = BorderStroke(1.dp, Indigo500.copy(alpha = 0.35f)),
+                color = CobaltSoft,
+                border = BorderStroke(1.dp, CobaltBorder),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
@@ -494,11 +495,11 @@ private fun TrackedApplicationCard(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    CircularProgressIndicator(modifier = Modifier.size(14.dp), strokeWidth = 2.dp, color = Indigo300)
+                    CircularProgressIndicator(modifier = Modifier.size(14.dp), strokeWidth = 2.dp, color = Cobalt600)
                     Text(
-                        text = "Extracting exact interview loop & public insights for ${app.company}...",
+                        text = "Extracting interview loop & insights for ${app.company}...",
                         style = MaterialTheme.typography.bodySmall,
-                        color = Indigo300
+                        color = Cobalt700
                     )
                 }
             }
@@ -506,11 +507,10 @@ private fun TrackedApplicationCard(
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        // Exact Company Rounds Checklist + Tap-to-View Insights (Steps 7 & 8)
         Surface(
             shape = RoundedCornerShape(14.dp),
-            color = Slate950.copy(alpha = 0.85f),
-            border = BorderStroke(1.dp, Slate800),
+            color = SurfaceMuted,
+            border = BorderStroke(1.dp, BorderHairline),
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(
@@ -523,14 +523,14 @@ private fun TrackedApplicationCard(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "COMPANY INTERVIEW STEPS (${app.totalCompanyRounds} ROUNDS)",
+                        text = "INTERVIEW STEPS (${app.totalCompanyRounds} ROUNDS)",
                         style = MaterialTheme.typography.labelSmall,
-                        color = Slate400
+                        color = InkMuted
                     )
                     Text(
-                        text = "Tap step for prep tip",
+                        text = "Tap step for tip",
                         style = MaterialTheme.typography.labelSmall,
-                        color = Indigo400
+                        color = Cobalt700
                     )
                 }
 
@@ -538,16 +538,16 @@ private fun TrackedApplicationCard(
                     val isSelected = idx == app.selectedRoundIndex
                     val isFailed = round.status == "REJECTED"
                     val rowBg = when {
-                        isFailed -> Rose500.copy(alpha = 0.14f)
-                        isSelected -> Indigo600.copy(alpha = 0.22f)
-                        round.done -> Emerald500.copy(alpha = 0.1f)
-                        else -> Slate900
+                        isFailed -> CoralSoft
+                        isSelected -> CobaltSoft
+                        round.done -> MintSoft
+                        else -> PureWhite
                     }
                     val rowBorder = when {
-                        isFailed -> Rose500.copy(alpha = 0.45f)
-                        isSelected -> Indigo400
-                        round.done -> Emerald500.copy(alpha = 0.35f)
-                        else -> Slate800
+                        isFailed -> CoralBorder
+                        isSelected -> Cobalt600
+                        round.done -> MintBorder
+                        else -> BorderHairline
                     }
 
                     Surface(
@@ -570,16 +570,16 @@ private fun TrackedApplicationCard(
                                 checked = round.done,
                                 onCheckedChange = { onToggleRoundDone(idx) },
                                 colors = CheckboxDefaults.colors(
-                                    checkedColor = Emerald500,
-                                    uncheckedColor = Slate500,
-                                    checkmarkColor = Slate950
+                                    checkedColor = Mint600,
+                                    uncheckedColor = InkMuted,
+                                    checkmarkColor = PureWhite
                                 ),
                                 modifier = Modifier.testTag("round_checkbox_${app.id}_$idx")
                             )
                             Text(
                                 text = "${idx + 1}.",
                                 style = MaterialTheme.typography.labelMedium.copy(fontFamily = JetBrainsMonoFamily),
-                                color = if (round.done) Emerald300 else Indigo300
+                                color = if (round.done) Mint700 else Cobalt700
                             )
                             Text(
                                 text = round.title,
@@ -587,7 +587,7 @@ private fun TrackedApplicationCard(
                                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                                     textDecoration = if (round.done) TextDecoration.LineThrough else TextDecoration.None
                                 ),
-                                color = if (isFailed) Rose300 else if (round.done) Emerald300 else Color.White,
+                                color = if (isFailed) Coral700 else if (round.done) Mint700 else InkPrimary,
                                 modifier = Modifier.weight(1f),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
@@ -601,10 +601,10 @@ private fun TrackedApplicationCard(
                                 },
                                 style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
                                 color = when {
-                                    isFailed -> Rose300
-                                    round.done -> Emerald400
-                                    round.status == "IN_PROGRESS" -> Sky300
-                                    else -> Slate500
+                                    isFailed -> Coral700
+                                    round.done -> Mint700
+                                    round.status == "IN_PROGRESS" -> Azure700
+                                    else -> InkMuted
                                 }
                             )
                         }
@@ -612,11 +612,11 @@ private fun TrackedApplicationCard(
                 }
 
                 if (selectedRound != null) {
-                    HorizontalDivider(color = Slate800)
+                    HorizontalDivider(color = BorderHairline)
                     Surface(
                         shape = RoundedCornerShape(10.dp),
-                        color = Indigo500.copy(alpha = 0.12f),
-                        border = BorderStroke(1.dp, Indigo500.copy(alpha = 0.3f)),
+                        color = PureWhite,
+                        border = BorderStroke(1.dp, CobaltBorder),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Row(
@@ -627,20 +627,20 @@ private fun TrackedApplicationCard(
                             Icon(
                                 imageVector = Icons.Rounded.Lightbulb,
                                 contentDescription = null,
-                                tint = Amber300,
+                                tint = WarmAmber600,
                                 modifier = Modifier.size(18.dp)
                             )
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = "Prep Insight • ${selectedRound.title}",
                                     style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                                    color = Indigo300
+                                    color = Cobalt700
                                 )
                                 Spacer(modifier = Modifier.height(2.dp))
                                 Text(
                                     text = selectedRound.insightTip,
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = Slate200
+                                    color = InkSecondary
                                 )
                             }
                         }
@@ -651,7 +651,6 @@ private fun TrackedApplicationCard(
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        // Step 9: Outcome Actions (Passed Congratulations / Failed Positive Reaffirmation)
         if (app.outcomeStatus == "ACTIVE") {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -661,10 +660,10 @@ private fun TrackedApplicationCard(
                     onClick = onMarkPassed,
                     shape = RoundedCornerShape(10.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = Emerald500.copy(alpha = 0.18f),
-                        contentColor = Emerald300
+                        containerColor = MintSoft,
+                        contentColor = Mint700
                     ),
-                    border = BorderStroke(1.dp, Emerald500.copy(alpha = 0.45f)),
+                    border = BorderStroke(1.dp, MintBorder),
                     modifier = Modifier
                         .weight(1f)
                         .height(48.dp)
@@ -678,10 +677,10 @@ private fun TrackedApplicationCard(
                 OutlinedButton(
                     onClick = onMarkRejected,
                     shape = RoundedCornerShape(10.dp),
-                    border = BorderStroke(1.dp, Rose500.copy(alpha = 0.4f)),
+                    border = BorderStroke(1.dp, CoralBorder),
                     colors = ButtonDefaults.outlinedButtonColors(
-                        containerColor = Rose500.copy(alpha = 0.12f),
-                        contentColor = Rose300
+                        containerColor = CoralSoft,
+                        contentColor = Coral700
                     ),
                     modifier = Modifier
                         .weight(1f)
@@ -697,10 +696,10 @@ private fun TrackedApplicationCard(
             val isPassed = app.outcomeStatus == "PASSED"
             Surface(
                 shape = RoundedCornerShape(12.dp),
-                color = if (isPassed) Emerald500.copy(alpha = 0.12f) else Amber500.copy(alpha = 0.12f),
+                color = if (isPassed) MintSoft else WarmAmberSoft,
                 border = BorderStroke(
                     1.dp,
-                    if (isPassed) Emerald500.copy(alpha = 0.4f) else Amber500.copy(alpha = 0.4f)
+                    if (isPassed) MintBorder else WarmAmberBorder
                 ),
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -719,13 +718,13 @@ private fun TrackedApplicationCard(
                         Icon(
                             imageVector = if (isPassed) Icons.Rounded.CheckCircle else Icons.Rounded.AutoAwesome,
                             contentDescription = null,
-                            tint = if (isPassed) Emerald400 else Amber300,
+                            tint = if (isPassed) Mint600 else WarmAmber600,
                             modifier = Modifier.size(18.dp)
                         )
                         Text(
                             text = if (isPassed) "Loop Passed! Congratulations!" else "Feedback & Encouragement Ready",
                             style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                            color = if (isPassed) Emerald300 else Amber300
+                            color = if (isPassed) Mint700 else WarmAmber700
                         )
                     }
                     TextButton(
@@ -737,7 +736,7 @@ private fun TrackedApplicationCard(
                         Text(
                             text = "Read",
                             style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-                            color = Color.White
+                            color = Cobalt700
                         )
                     }
                 }

@@ -57,7 +57,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -75,26 +74,26 @@ import com.example.ui.components.MatchScoreBadge
 import com.example.ui.components.MissingResumeWarningBanner
 import com.example.ui.components.MonoTagChipRow
 import com.example.ui.components.PriorityTierPill
-import com.example.ui.theme.Amber300
-import com.example.ui.theme.Amber400
-import com.example.ui.theme.Amber500
-import com.example.ui.theme.Emerald300
-import com.example.ui.theme.Emerald400
-import com.example.ui.theme.Emerald500
-import com.example.ui.theme.Indigo300
-import com.example.ui.theme.Indigo400
-import com.example.ui.theme.Indigo500
-import com.example.ui.theme.Indigo600
-import com.example.ui.theme.Sky300
-import com.example.ui.theme.Sky400
-import com.example.ui.theme.Slate200
-import com.example.ui.theme.Slate300
-import com.example.ui.theme.Slate400
-import com.example.ui.theme.Slate500
-import com.example.ui.theme.Slate700
-import com.example.ui.theme.Slate800
-import com.example.ui.theme.Slate900
-import com.example.ui.theme.Slate950
+import com.example.ui.theme.Azure600
+import com.example.ui.theme.Azure700
+import com.example.ui.theme.AzureBorder
+import com.example.ui.theme.AzureSoft
+import com.example.ui.theme.BorderHairline
+import com.example.ui.theme.BorderSubtle
+import com.example.ui.theme.Cobalt600
+import com.example.ui.theme.Cobalt700
+import com.example.ui.theme.CobaltBorder
+import com.example.ui.theme.CobaltSoft
+import com.example.ui.theme.InkMuted
+import com.example.ui.theme.InkPrimary
+import com.example.ui.theme.InkSecondary
+import com.example.ui.theme.Mint600
+import com.example.ui.theme.Mint700
+import com.example.ui.theme.MintBorder
+import com.example.ui.theme.MintSoft
+import com.example.ui.theme.PureWhite
+import com.example.ui.theme.SurfaceMuted
+import com.example.ui.theme.WarmAmber700
 import java.util.Locale
 
 @Composable
@@ -116,8 +115,6 @@ fun RemoteFeedScreen(
     val hasResume = state.profile.resumeText.isNotBlank()
     val hasExtraSkills = state.profile.versatilityTags.isNotBlank()
 
-    // Preserve Step 4's strict 3-tier priority ordering:
-    // 1. TARGET_ROLE -> 2. SKILL_MATCH -> 3. GENERIC_ENTRY (least-skill accessible roles)
     val filteredJobs = remember(
         state.jobs,
         state.searchQuery,
@@ -180,7 +177,6 @@ fun RemoteFeedScreen(
                 }
             }
 
-            // Top Row: Priority Spotlight + Candidate Profile Card
             item {
                 if (isWide) {
                     Row(
@@ -230,7 +226,6 @@ fun RemoteFeedScreen(
                 }
             }
 
-            // Multi-Filter Engine Bar
             item {
                 MultiFilterEngineBar(
                     searchQuery = state.searchQuery,
@@ -245,22 +240,14 @@ fun RemoteFeedScreen(
                 )
             }
 
-            // Ranking Priority Summary Strip
             item {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = "Showing ${filteredJobs.size} remote opportunities (Targets -> Skills -> Accessible)",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = Slate400
-                    )
-                }
+                Text(
+                    text = "Showing ${filteredJobs.size} remote opportunities (Targets -> Skills -> Accessible)",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = InkMuted
+                )
             }
 
-            // Jobs Grid / Empty State
             if (filteredJobs.isEmpty()) {
                 item {
                     GlassPanelCard {
@@ -274,22 +261,22 @@ fun RemoteFeedScreen(
                             Icon(
                                 imageVector = Icons.Rounded.SearchOff,
                                 contentDescription = "No matching jobs",
-                                tint = Slate500,
+                                tint = InkMuted,
                                 modifier = Modifier.size(40.dp)
                             )
                             Text(
-                                text = "No remote jobs match those exact filters",
+                                text = "No remote jobs match those filters",
                                 style = MaterialTheme.typography.titleMedium,
-                                color = Color.White
+                                color = InkPrimary
                             )
                             Text(
-                                text = "Try clearing a tech stack chip or switching Match Tier back to All Ranked Jobs.",
+                                text = "Clear a skill chip or tap Reset to refresh all ranked opportunities.",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = Slate400
+                                color = InkSecondary
                             )
                             Button(
                                 onClick = onResetFilters,
-                                colors = ButtonDefaults.buttonColors(containerColor = Indigo600),
+                                colors = ButtonDefaults.buttonColors(containerColor = Cobalt600, contentColor = PureWhite),
                                 modifier = Modifier.height(48.dp)
                             ) {
                                 Text("Reset Filters")
@@ -342,8 +329,8 @@ private fun LowDemandingSkillsGuidanceBanner(
 ) {
     Surface(
         shape = RoundedCornerShape(16.dp),
-        color = Sky400.copy(alpha = 0.1f),
-        border = BorderStroke(1.dp, Sky400.copy(alpha = 0.35f)),
+        color = AzureSoft,
+        border = BorderStroke(1.dp, AzureBorder),
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
@@ -356,26 +343,26 @@ private fun LowDemandingSkillsGuidanceBanner(
             Icon(
                 imageVector = Icons.Rounded.Lightbulb,
                 contentDescription = null,
-                tint = Sky300,
+                tint = Azure600,
                 modifier = Modifier.size(22.dp)
             )
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Accessible Roles Elevated for Your Profile",
+                    text = "Accessible Roles Elevated",
                     style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                    color = Sky300
+                    color = Azure700
                 )
                 Text(
-                    text = "Since your resume currently lists fewer high-demand technical tags, generic least-skill remote jobs are boosted right after your target/skill matches. Add Extra Skills anytime to unlock cross-domain roles.",
+                    text = "Least-skill remote jobs are surfaced right after your matched roles. Add Extra Skills anytime for cross-domain roles.",
                     style = MaterialTheme.typography.bodySmall,
-                    color = Slate300
+                    color = InkSecondary
                 )
             }
             TextButton(
                 onClick = onGoToResume,
                 modifier = Modifier.height(48.dp)
             ) {
-                Text("Add Skills", color = Sky300, style = MaterialTheme.typography.labelLarge)
+                Text("Add Skills", color = Cobalt700, style = MaterialTheme.typography.labelLarge)
             }
         }
     }
@@ -393,7 +380,9 @@ private fun BestMatchSpotlightCard(
 ) {
     Surface(
         shape = RoundedCornerShape(20.dp),
-        border = BorderStroke(1.dp, Emerald500.copy(alpha = 0.35f)),
+        color = PureWhite,
+        border = BorderStroke(1.dp, MintBorder),
+        shadowElevation = 2.dp,
         modifier = modifier
             .fillMaxWidth()
             .testTag("best_match_spotlight_card")
@@ -402,7 +391,7 @@ private fun BestMatchSpotlightCard(
             modifier = Modifier
                 .background(
                     Brush.linearGradient(
-                        colors = listOf(Slate900, Color(0xFF0A241E))
+                        colors = listOf(PureWhite, MintSoft.copy(alpha = 0.7f))
                     )
                 )
                 .padding(18.dp)
@@ -412,16 +401,16 @@ private fun BestMatchSpotlightCard(
                     Text(
                         text = "SETUP NEEDED",
                         style = MaterialTheme.typography.labelSmall,
-                        color = Amber400
+                        color = WarmAmber700
                     )
                     Text(
-                        text = "Add Target Roles or Resume to Rank Remote Opportunities",
+                        text = "Add Target Roles or Resume to Rank Remote Jobs",
                         style = MaterialTheme.typography.headlineSmall,
-                        color = Color.White
+                        color = InkPrimary
                     )
                     Button(
                         onClick = onGoToResume,
-                        colors = ButtonDefaults.buttonColors(containerColor = Indigo600),
+                        colors = ButtonDefaults.buttonColors(containerColor = Cobalt600, contentColor = PureWhite),
                         modifier = Modifier.height(48.dp)
                     ) {
                         Text("Open Resume & Skills")
@@ -440,8 +429,8 @@ private fun BestMatchSpotlightCard(
                         ) {
                             Surface(
                                 shape = CircleShape,
-                                color = Emerald500.copy(alpha = 0.2f),
-                                border = BorderStroke(1.dp, Emerald500.copy(alpha = 0.45f))
+                                color = MintSoft,
+                                border = BorderStroke(1.dp, MintBorder)
                             ) {
                                 Row(
                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
@@ -451,17 +440,17 @@ private fun BestMatchSpotlightCard(
                                     Icon(
                                         imageVector = Icons.Rounded.EmojiEvents,
                                         contentDescription = null,
-                                        tint = Emerald300,
+                                        tint = Mint700,
                                         modifier = Modifier.size(14.dp)
                                     )
                                     Text(
                                         text = if (hasProfileSignals) {
-                                            "#1 TOP RANKED (${bestJob.previewMatchScore}%)"
+                                            "#1 TOP MATCH (${bestJob.previewMatchScore}%)"
                                         } else {
-                                            "ACCESSIBLE START ROLE"
+                                            "ACCESSIBLE ROLE"
                                         },
                                         style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                                        color = Emerald300
+                                        color = Mint700
                                     )
                                 }
                             }
@@ -470,7 +459,7 @@ private fun BestMatchSpotlightCard(
                         Text(
                             text = bestJob.compensation,
                             style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                            color = Emerald400
+                            color = Mint700
                         )
                     }
 
@@ -478,29 +467,29 @@ private fun BestMatchSpotlightCard(
                         Text(
                             text = bestJob.title,
                             style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.ExtraBold),
-                            color = Color.White
+                            color = InkPrimary
                         )
                         Text(
                             text = "${bestJob.company} • ${bestJob.location} • via ${bestJob.source}",
                             style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
-                            color = Indigo300
+                            color = Cobalt700
                         )
                     }
 
                     Text(
                         text = bestJob.summary,
                         style = MaterialTheme.typography.bodySmall,
-                        color = Slate300
+                        color = InkSecondary
                     )
 
-                    HorizontalDivider(color = Slate800)
+                    HorizontalDivider(color = BorderHairline)
 
                     val spotlightTags = (bestJob.matchedTags + bestJob.extraMatchedTags).ifEmpty { bestJob.tags }
                     MonoTagChipRow(
                         tags = spotlightTags,
-                        highlightColor = Emerald300,
-                        highlightContainer = Emerald500.copy(alpha = 0.15f),
-                        highlightBorder = Emerald500.copy(alpha = 0.35f),
+                        highlightColor = Mint700,
+                        highlightContainer = MintSoft,
+                        highlightBorder = MintBorder,
                         prefix = if (bestJob.matchedTags.isNotEmpty() || bestJob.extraMatchedTags.isNotEmpty()) "✓ " else ""
                     )
 
@@ -511,10 +500,10 @@ private fun BestMatchSpotlightCard(
                         OutlinedButton(
                             onClick = onOpenDetail,
                             shape = RoundedCornerShape(12.dp),
-                            border = BorderStroke(1.dp, Slate700),
+                            border = BorderStroke(1.dp, BorderSubtle),
                             colors = ButtonDefaults.outlinedButtonColors(
-                                containerColor = Slate900,
-                                contentColor = Slate200
+                                containerColor = PureWhite,
+                                contentColor = InkPrimary
                             ),
                             modifier = Modifier
                                 .weight(1f)
@@ -530,10 +519,10 @@ private fun BestMatchSpotlightCard(
                             onClick = onCustomize,
                             shape = RoundedCornerShape(12.dp),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = if (alreadyApplied) Slate800 else Emerald500,
-                                contentColor = if (alreadyApplied) Emerald400 else Slate950
+                                containerColor = if (alreadyApplied) MintSoft else Mint600,
+                                contentColor = if (alreadyApplied) Mint700 else PureWhite
                             ),
-                            border = if (alreadyApplied) BorderStroke(1.dp, Emerald500.copy(alpha = 0.4f)) else null,
+                            border = if (alreadyApplied) BorderStroke(1.dp, MintBorder) else null,
                             modifier = Modifier
                                 .weight(1.5f)
                                 .height(48.dp)
@@ -579,15 +568,15 @@ private fun CandidateProfileQuotaCard(
             Text(
                 text = "CANDIDATE PROFILE",
                 style = MaterialTheme.typography.labelSmall,
-                color = Indigo400
+                color = Cobalt700
             )
             TextButton(
                 onClick = onGoToResume,
                 modifier = Modifier.height(48.dp)
             ) {
-                Icon(Icons.Rounded.Edit, contentDescription = null, modifier = Modifier.size(14.dp), tint = Slate400)
+                Icon(Icons.Rounded.Edit, contentDescription = null, modifier = Modifier.size(14.dp), tint = InkSecondary)
                 Spacer(modifier = Modifier.width(4.dp))
-                Text("Edit", style = MaterialTheme.typography.labelMedium, color = Slate400)
+                Text("Edit", style = MaterialTheme.typography.labelMedium, color = InkSecondary)
             }
         }
 
@@ -597,15 +586,15 @@ private fun CandidateProfileQuotaCard(
         ) {
             Surface(
                 shape = RoundedCornerShape(12.dp),
-                color = Indigo500.copy(alpha = 0.2f),
-                border = BorderStroke(1.dp, Indigo500.copy(alpha = 0.45f)),
+                color = CobaltSoft,
+                border = BorderStroke(1.dp, CobaltBorder),
                 modifier = Modifier.size(44.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Text(
                         text = state.profile.initials,
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                        color = Indigo300
+                        color = Cobalt700
                     )
                 }
             }
@@ -613,17 +602,17 @@ private fun CandidateProfileQuotaCard(
                 Text(
                     text = state.profile.name,
                     style = MaterialTheme.typography.titleMedium,
-                    color = Color.White
+                    color = InkPrimary
                 )
                 Text(
                     text = state.profile.headline,
                     style = MaterialTheme.typography.bodySmall,
-                    color = Slate400
+                    color = InkMuted
                 )
             }
         }
 
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(10.dp))
 
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -633,7 +622,7 @@ private fun CandidateProfileQuotaCard(
             Text(
                 text = "Target Roles:",
                 style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
-                color = Slate400
+                color = InkSecondary
             )
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (state.profile.targetRoles.isNotEmpty()) {
@@ -646,7 +635,7 @@ private fun CandidateProfileQuotaCard(
                         Text(
                             text = "Reset",
                             style = MaterialTheme.typography.labelMedium,
-                            color = Amber400
+                            color = WarmAmber700
                         )
                     }
                 }
@@ -657,7 +646,7 @@ private fun CandidateProfileQuotaCard(
                     Text(
                         text = if (state.profile.targetRoles.isEmpty()) "+ Set Targets" else "Update",
                         style = MaterialTheme.typography.labelMedium,
-                        color = Emerald400
+                        color = Mint700
                     )
                 }
             }
@@ -665,20 +654,20 @@ private fun CandidateProfileQuotaCard(
 
         if (state.profile.targetRoles.isEmpty()) {
             Text(
-                text = "Skipped — ranking by resume & extra skills.",
+                text = "None set — ranking by resume & extra skills.",
                 style = MaterialTheme.typography.bodySmall,
-                color = Slate500
+                color = InkMuted
             )
         } else {
             MonoTagChipRow(
                 tags = state.profile.targetRoles,
-                highlightColor = Emerald300,
-                highlightContainer = Emerald500.copy(alpha = 0.14f),
-                highlightBorder = Emerald500.copy(alpha = 0.35f)
+                highlightColor = Mint700,
+                highlightContainer = MintSoft,
+                highlightBorder = MintBorder
             )
         }
 
-        Spacer(modifier = Modifier.height(10.dp))
+        Spacer(modifier = Modifier.height(8.dp))
 
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -688,28 +677,28 @@ private fun CandidateProfileQuotaCard(
             Text(
                 text = "Extra Cross-Domain Skills:",
                 style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
-                color = Slate400
+                color = InkSecondary
             )
             TextButton(
                 onClick = onGoToResume,
                 modifier = Modifier.height(48.dp)
             ) {
-                Text("+ Edit Skills", style = MaterialTheme.typography.labelMedium, color = Indigo400)
+                Text("+ Edit", style = MaterialTheme.typography.labelMedium, color = Cobalt700)
             }
         }
 
         if (extraPills.isEmpty()) {
             Text(
-                text = "No extra cross-domain skills added yet.",
+                text = "No extra skills added yet.",
                 style = MaterialTheme.typography.bodySmall,
-                color = Slate500
+                color = InkMuted
             )
         } else {
             MonoTagChipRow(tags = extraPills)
         }
 
         Spacer(modifier = Modifier.height(12.dp))
-        HorizontalDivider(color = Slate800)
+        HorizontalDivider(color = BorderHairline)
         Spacer(modifier = Modifier.height(12.dp))
 
         Row(
@@ -721,35 +710,35 @@ private fun CandidateProfileQuotaCard(
                 Text(
                     text = "Today's Applications",
                     style = MaterialTheme.typography.bodySmall,
-                    color = Slate400
+                    color = InkMuted
                 )
                 Text(
                     text = "${state.profile.appliedTodayCount} of ${state.profile.dailyTarget} Daily Goal",
                     style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                    color = Color.White
+                    color = InkPrimary
                 )
             }
             OutlinedButton(
                 onClick = onRefreshFeed,
                 enabled = !state.isRefreshingJobs,
                 shape = RoundedCornerShape(12.dp),
-                border = BorderStroke(1.dp, Slate700),
+                border = BorderStroke(1.dp, BorderSubtle),
                 colors = ButtonDefaults.outlinedButtonColors(
-                    containerColor = Slate800,
-                    contentColor = Slate200
+                    containerColor = SurfaceMuted,
+                    contentColor = InkPrimary
                 ),
                 modifier = Modifier
                     .height(48.dp)
                     .testTag("resurf_web_button")
             ) {
                 if (state.isRefreshingJobs) {
-                    CircularProgressIndicator(modifier = Modifier.size(14.dp), strokeWidth = 2.dp, color = Indigo400)
+                    CircularProgressIndicator(modifier = Modifier.size(14.dp), strokeWidth = 2.dp, color = Cobalt600)
                 } else {
-                    Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(15.dp), tint = Indigo400)
+                    Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(15.dp), tint = Cobalt600)
                 }
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = if (state.isRefreshingJobs) "Surfing..." else "Re-Surf Web",
+                    text = if (state.isRefreshingJobs) "Surfing..." else "Refresh Feed",
                     style = MaterialTheme.typography.labelMedium
                 )
             }
@@ -779,24 +768,24 @@ private fun MultiFilterEngineBar(
             onValueChange = onSearchChange,
             placeholder = {
                 Text(
-                    "Search roles, companies (Google, Stripe, GitLab), or skills...",
+                    "Search remote roles, companies, or skills...",
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    color = Slate500
+                    color = InkMuted
                 )
             },
             leadingIcon = {
-                Icon(Icons.Rounded.Search, contentDescription = null, tint = Slate400)
+                Icon(Icons.Rounded.Search, contentDescription = null, tint = InkMuted)
             },
             singleLine = true,
             shape = RoundedCornerShape(12.dp),
             colors = OutlinedTextFieldDefaults.colors(
-                focusedContainerColor = Slate950,
-                unfocusedContainerColor = Slate950,
-                focusedBorderColor = Indigo500,
-                unfocusedBorderColor = Slate800,
-                focusedTextColor = Color.White,
-                unfocusedTextColor = Color.White
+                focusedContainerColor = PureWhite,
+                unfocusedContainerColor = SurfaceMuted,
+                focusedBorderColor = Cobalt600,
+                unfocusedBorderColor = BorderHairline,
+                focusedTextColor = InkPrimary,
+                unfocusedTextColor = InkPrimary
             ),
             modifier = Modifier
                 .fillMaxWidth()
@@ -813,10 +802,10 @@ private fun MultiFilterEngineBar(
                 OutlinedButton(
                     onClick = { categoryExpanded = true },
                     shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(1.dp, Slate800),
+                    border = BorderStroke(1.dp, BorderSubtle),
                     colors = ButtonDefaults.outlinedButtonColors(
-                        containerColor = Slate950,
-                        contentColor = Slate200
+                        containerColor = SurfaceMuted,
+                        contentColor = InkPrimary
                     ),
                     modifier = Modifier.height(48.dp)
                 ) {
@@ -827,11 +816,11 @@ private fun MultiFilterEngineBar(
                 DropdownMenu(
                     expanded = categoryExpanded,
                     onDismissRequest = { categoryExpanded = false },
-                    modifier = Modifier.background(Slate900)
+                    modifier = Modifier.background(PureWhite)
                 ) {
                     RoleCategoryOption.entries.forEach { option ->
                         DropdownMenuItem(
-                            text = { Text(option.label, color = Color.White) },
+                            text = { Text(option.label, color = InkPrimary) },
                             onClick = {
                                 onSelectRoleCategory(option)
                                 categoryExpanded = false
@@ -845,10 +834,10 @@ private fun MultiFilterEngineBar(
                 OutlinedButton(
                     onClick = { tierExpanded = true },
                     shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(1.dp, Slate800),
+                    border = BorderStroke(1.dp, BorderSubtle),
                     colors = ButtonDefaults.outlinedButtonColors(
-                        containerColor = Slate950,
-                        contentColor = Slate200
+                        containerColor = SurfaceMuted,
+                        contentColor = InkPrimary
                     ),
                     modifier = Modifier.height(48.dp)
                 ) {
@@ -859,11 +848,11 @@ private fun MultiFilterEngineBar(
                 DropdownMenu(
                     expanded = tierExpanded,
                     onDismissRequest = { tierExpanded = false },
-                    modifier = Modifier.background(Slate900)
+                    modifier = Modifier.background(PureWhite)
                 ) {
                     MatchTierOption.entries.forEach { option ->
                         DropdownMenuItem(
-                            text = { Text(option.label, color = Color.White) },
+                            text = { Text(option.label, color = InkPrimary) },
                             onClick = {
                                 onSelectMatchTier(option)
                                 tierExpanded = false
@@ -876,10 +865,10 @@ private fun MultiFilterEngineBar(
             OutlinedButton(
                 onClick = onResetFilters,
                 shape = RoundedCornerShape(12.dp),
-                border = BorderStroke(1.dp, Slate700.copy(alpha = 0.7f)),
+                border = BorderStroke(1.dp, BorderSubtle),
                 colors = ButtonDefaults.outlinedButtonColors(
-                    containerColor = Slate800.copy(alpha = 0.8f),
-                    contentColor = Slate300
+                    containerColor = PureWhite,
+                    contentColor = InkSecondary
                 ),
                 modifier = Modifier
                     .height(48.dp)
@@ -895,11 +884,11 @@ private fun MultiFilterEngineBar(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            Icon(Icons.Rounded.Memory, contentDescription = null, tint = Indigo400, modifier = Modifier.size(15.dp))
+            Icon(Icons.Rounded.Memory, contentDescription = null, tint = Cobalt600, modifier = Modifier.size(15.dp))
             Text(
-                text = "Domain & Skill Filters:",
+                text = "Skill Filters:",
                 style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
-                color = Slate400
+                color = InkSecondary
             )
         }
 
@@ -921,16 +910,16 @@ private fun MultiFilterEngineBar(
                         )
                     },
                     colors = FilterChipDefaults.filterChipColors(
-                        containerColor = Slate950,
-                        labelColor = Slate300,
-                        selectedContainerColor = Indigo600,
-                        selectedLabelColor = Color.White
+                        containerColor = SurfaceMuted,
+                        labelColor = InkSecondary,
+                        selectedContainerColor = Cobalt600,
+                        selectedLabelColor = PureWhite
                     ),
                     border = FilterChipDefaults.filterChipBorder(
                         enabled = true,
                         selected = active,
-                        borderColor = Slate800,
-                        selectedBorderColor = Indigo500
+                        borderColor = BorderHairline,
+                        selectedBorderColor = Cobalt600
                     ),
                     modifier = Modifier.testTag("tech_chip_${tech.lowercase().replace("/", "_").replace(" ", "_")}")
                 )
@@ -959,14 +948,14 @@ private fun RemoteJobCard(
                 Text(
                     text = "${job.company} • ${job.location} • ${job.postedDaysAgo}d ago",
                     style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
-                    color = Indigo400,
+                    color = Cobalt700,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
                     text = job.title,
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                    color = Color.White
+                    color = InkPrimary
                 )
             }
             Spacer(modifier = Modifier.width(10.dp))
@@ -975,12 +964,13 @@ private fun RemoteJobCard(
             } else {
                 Surface(
                     shape = RoundedCornerShape(8.dp),
-                    color = Slate800
+                    color = SurfaceMuted,
+                    border = BorderStroke(1.dp, BorderHairline)
                 ) {
                     Text(
                         text = if (job.skillDemandCount <= 3) "Accessible" else "Open",
                         style = MaterialTheme.typography.labelSmall,
-                        color = Slate300,
+                        color = InkSecondary,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                     )
                 }
@@ -992,7 +982,7 @@ private fun RemoteJobCard(
         Text(
             text = job.summary,
             style = MaterialTheme.typography.bodySmall,
-            color = Slate300,
+            color = InkSecondary,
             maxLines = 3,
             overflow = TextOverflow.Ellipsis
         )
@@ -1002,7 +992,7 @@ private fun RemoteJobCard(
             Text(
                 text = "Unlocked via Extra Skills: ${job.extraMatchedTags.joinToString(", ")}",
                 style = MaterialTheme.typography.labelSmall,
-                color = Amber300
+                color = WarmAmber700
             )
         }
 
@@ -1014,7 +1004,7 @@ private fun RemoteJobCard(
         )
 
         Spacer(modifier = Modifier.height(14.dp))
-        HorizontalDivider(color = Slate800)
+        HorizontalDivider(color = BorderHairline)
         Spacer(modifier = Modifier.height(12.dp))
 
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -1026,12 +1016,12 @@ private fun RemoteJobCard(
                 Text(
                     text = job.compensation,
                     style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
-                    color = Slate200
+                    color = InkPrimary
                 )
                 Text(
                     text = "via ${job.source}",
                     style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
-                    color = Slate500
+                    color = InkMuted
                 )
             }
 
@@ -1042,10 +1032,10 @@ private fun RemoteJobCard(
                 OutlinedButton(
                     onClick = onOpenDetail,
                     shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(1.dp, Slate700),
+                    border = BorderStroke(1.dp, BorderSubtle),
                     colors = ButtonDefaults.outlinedButtonColors(
-                        containerColor = Slate950,
-                        contentColor = Slate200
+                        containerColor = PureWhite,
+                        contentColor = InkPrimary
                     ),
                     modifier = Modifier
                         .weight(1f)
@@ -1061,10 +1051,10 @@ private fun RemoteJobCard(
                     onClick = onCustomize,
                     shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = if (isApplied) Emerald500.copy(alpha = 0.16f) else Indigo600,
-                        contentColor = if (isApplied) Emerald300 else Color.White
+                        containerColor = if (isApplied) MintSoft else Cobalt600,
+                        contentColor = if (isApplied) Mint700 else PureWhite
                     ),
-                    border = if (isApplied) BorderStroke(1.dp, Emerald500.copy(alpha = 0.35f)) else null,
+                    border = if (isApplied) BorderStroke(1.dp, MintBorder) else null,
                     modifier = Modifier
                         .weight(1.4f)
                         .height(48.dp)

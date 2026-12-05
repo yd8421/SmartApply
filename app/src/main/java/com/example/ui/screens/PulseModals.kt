@@ -62,7 +62,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -79,31 +78,33 @@ import com.example.model.RemoteJobUi
 import com.example.ui.components.MatchScoreBadge
 import com.example.ui.components.MonoTagChipRow
 import com.example.ui.components.PriorityTierPill
-import com.example.ui.theme.Amber300
-import com.example.ui.theme.Amber400
-import com.example.ui.theme.Amber500
-import com.example.ui.theme.Emerald300
-import com.example.ui.theme.Emerald400
-import com.example.ui.theme.Emerald500
-import com.example.ui.theme.Emerald600
-import com.example.ui.theme.Indigo300
-import com.example.ui.theme.Indigo400
-import com.example.ui.theme.Indigo500
-import com.example.ui.theme.Indigo600
+import com.example.ui.theme.BorderHairline
+import com.example.ui.theme.BorderSubtle
+import com.example.ui.theme.Cobalt500
+import com.example.ui.theme.Cobalt600
+import com.example.ui.theme.Cobalt700
+import com.example.ui.theme.CobaltSoft
+import com.example.ui.theme.Coral700
+import com.example.ui.theme.InkMuted
+import com.example.ui.theme.InkPrimary
+import com.example.ui.theme.InkSecondary
+import com.example.ui.theme.InkSubtle
 import com.example.ui.theme.JetBrainsMonoFamily
-import com.example.ui.theme.Purple300
-import com.example.ui.theme.Purple400
-import com.example.ui.theme.Purple500
-import com.example.ui.theme.Rose300
-import com.example.ui.theme.Rose500
-import com.example.ui.theme.Slate200
-import com.example.ui.theme.Slate300
-import com.example.ui.theme.Slate400
-import com.example.ui.theme.Slate500
-import com.example.ui.theme.Slate700
-import com.example.ui.theme.Slate800
-import com.example.ui.theme.Slate900
-import com.example.ui.theme.Slate950
+import com.example.ui.theme.Mint500
+import com.example.ui.theme.Mint600
+import com.example.ui.theme.Mint700
+import com.example.ui.theme.MintBorder
+import com.example.ui.theme.MintSoft
+import com.example.ui.theme.PureWhite
+import com.example.ui.theme.SurfaceMuted
+import com.example.ui.theme.Violet600
+import com.example.ui.theme.Violet700
+import com.example.ui.theme.VioletBorder
+import com.example.ui.theme.VioletSoft
+import com.example.ui.theme.WarmAmber600
+import com.example.ui.theme.WarmAmber700
+import com.example.ui.theme.WarmAmberBorder
+import com.example.ui.theme.WarmAmberSoft
 
 /**
  * Step 5: Full structured Job Description Modal Sheet
@@ -122,8 +123,8 @@ fun JobDescriptionDetailSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = Slate900,
-        contentColor = Color.White
+        containerColor = PureWhite,
+        contentColor = InkPrimary
     ) {
         Column(
             modifier = Modifier
@@ -143,47 +144,47 @@ fun JobDescriptionDetailSheet(
                     Text(
                         text = job.title,
                         style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                        color = Color.White
+                        color = InkPrimary
                     )
                     Text(
                         text = "${job.company} • ${job.location} • ${job.compensation}",
                         style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
-                        color = Indigo300
+                        color = Cobalt700
                     )
                     Text(
                         text = "Source: ${job.source} • Posted ${job.postedDaysAgo}d ago",
                         style = MaterialTheme.typography.labelSmall,
-                        color = Slate400
+                        color = InkMuted
                     )
                 }
                 Spacer(modifier = Modifier.width(10.dp))
                 Column(horizontalAlignment = Alignment.End) {
                     IconButton(onClick = onDismiss, modifier = Modifier.size(48.dp)) {
-                        Icon(Icons.Rounded.Close, contentDescription = "Close job description", tint = Slate400)
+                        Icon(Icons.Rounded.Close, contentDescription = "Close job description", tint = InkMuted)
                     }
                     MatchScoreBadge(score = job.previewMatchScore, tier = job.priorityTier)
                 }
             }
 
-            HorizontalDivider(color = Slate800)
+            HorizontalDivider(color = BorderHairline)
 
             // Full Overview
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Icon(Icons.Rounded.Description, contentDescription = null, tint = Indigo400, modifier = Modifier.size(16.dp))
-                Text("JOB OVERVIEW", style = MaterialTheme.typography.labelSmall, color = Indigo400)
+                Icon(Icons.Rounded.Description, contentDescription = null, tint = Cobalt600, modifier = Modifier.size(16.dp))
+                Text("JOB OVERVIEW", style = MaterialTheme.typography.labelSmall, color = Cobalt600)
             }
             Text(
                 text = job.fullDescription.ifBlank { job.summary },
                 style = MaterialTheme.typography.bodyMedium,
-                color = Slate200
+                color = InkSecondary
             )
 
             if (job.responsibilities.isNotEmpty()) {
-                Text("KEY RESPONSIBILITIES", style = MaterialTheme.typography.labelSmall, color = Emerald400)
+                Text("KEY RESPONSIBILITIES", style = MaterialTheme.typography.labelSmall, color = Mint700)
                 Surface(
                     shape = RoundedCornerShape(12.dp),
-                    color = Slate950,
-                    border = BorderStroke(1.dp, Slate800),
+                    color = SurfaceMuted,
+                    border = BorderStroke(1.dp, BorderHairline),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
@@ -191,18 +192,18 @@ fun JobDescriptionDetailSheet(
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         job.responsibilities.forEach { bullet ->
-                            Text("• $bullet", style = MaterialTheme.typography.bodySmall, color = Slate300)
+                            Text("• $bullet", style = MaterialTheme.typography.bodySmall, color = InkSecondary)
                         }
                     }
                 }
             }
 
             if (job.requirements.isNotEmpty()) {
-                Text("REQUIREMENTS & QUALIFICATIONS", style = MaterialTheme.typography.labelSmall, color = Amber400)
+                Text("REQUIREMENTS & QUALIFICATIONS", style = MaterialTheme.typography.labelSmall, color = WarmAmber700)
                 Surface(
                     shape = RoundedCornerShape(12.dp),
-                    color = Slate950,
-                    border = BorderStroke(1.dp, Slate800),
+                    color = SurfaceMuted,
+                    border = BorderStroke(1.dp, BorderHairline),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
@@ -210,40 +211,40 @@ fun JobDescriptionDetailSheet(
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         job.requirements.forEach { bullet ->
-                            Text("• $bullet", style = MaterialTheme.typography.bodySmall, color = Slate300)
+                            Text("• $bullet", style = MaterialTheme.typography.bodySmall, color = InkSecondary)
                         }
                     }
                 }
             }
 
             if (job.matchedTags.isNotEmpty()) {
-                Text("Matched Resume Skills:", style = MaterialTheme.typography.labelMedium, color = Emerald400)
+                Text("Matched Resume Skills:", style = MaterialTheme.typography.labelMedium, color = Mint700)
                 MonoTagChipRow(
                     tags = job.matchedTags,
-                    highlightColor = Emerald300,
-                    highlightContainer = Emerald500.copy(alpha = 0.16f),
-                    highlightBorder = Emerald500.copy(alpha = 0.35f),
+                    highlightColor = Mint700,
+                    highlightContainer = MintSoft,
+                    highlightBorder = MintBorder,
                     prefix = "✓ "
                 )
             }
 
             if (job.extraMatchedTags.isNotEmpty()) {
-                Text("Bridgeable via Extra Skills:", style = MaterialTheme.typography.labelMedium, color = Amber400)
+                Text("Bridgeable via Extra Skills:", style = MaterialTheme.typography.labelMedium, color = WarmAmber700)
                 MonoTagChipRow(
                     tags = job.extraMatchedTags,
-                    highlightColor = Amber300,
-                    highlightContainer = Amber500.copy(alpha = 0.16f),
-                    highlightBorder = Amber500.copy(alpha = 0.35f),
+                    highlightColor = WarmAmber700,
+                    highlightContainer = WarmAmberSoft,
+                    highlightBorder = WarmAmberBorder,
                     prefix = "+ "
                 )
             }
 
             if (job.missingTags.isNotEmpty()) {
-                Text("Additional Role Keywords:", style = MaterialTheme.typography.labelMedium, color = Slate400)
+                Text("Additional Role Keywords:", style = MaterialTheme.typography.labelMedium, color = InkMuted)
                 MonoTagChipRow(tags = job.missingTags)
             }
 
-            HorizontalDivider(color = Slate800)
+            HorizontalDivider(color = BorderHairline)
 
             if (job.url.isNotBlank()) {
                 OutlinedButton(
@@ -253,8 +254,8 @@ fun JobDescriptionDetailSheet(
                         }
                     },
                     shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(1.dp, Slate700),
-                    colors = ButtonDefaults.outlinedButtonColors(containerColor = Slate800, contentColor = Slate200),
+                    border = BorderStroke(1.dp, BorderSubtle),
+                    colors = ButtonDefaults.outlinedButtonColors(containerColor = SurfaceMuted, contentColor = InkPrimary),
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(48.dp)
@@ -268,7 +269,7 @@ fun JobDescriptionDetailSheet(
             Button(
                 onClick = onOpenEditCvAndApply,
                 shape = RoundedCornerShape(14.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Indigo600, contentColor = Color.White),
+                colors = ButtonDefaults.buttonColors(containerColor = Cobalt600, contentColor = PureWhite),
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(52.dp)
@@ -317,8 +318,8 @@ fun ResumeCustomizerModalSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = Slate900,
-        contentColor = Color.White
+        containerColor = PureWhite,
+        contentColor = InkPrimary
     ) {
         Column(
             modifier = Modifier
@@ -341,12 +342,12 @@ fun ResumeCustomizerModalSheet(
                 ) {
                     Surface(
                         shape = RoundedCornerShape(12.dp),
-                        color = Indigo500.copy(alpha = 0.2f)
+                        color = CobaltSoft
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.AutoFixHigh,
                             contentDescription = null,
-                            tint = Indigo400,
+                            tint = Cobalt600,
                             modifier = Modifier
                                 .padding(8.dp)
                                 .size(20.dp)
@@ -356,17 +357,17 @@ fun ResumeCustomizerModalSheet(
                         Text(
                             text = "Ready-to-Edit CV • ${job.company}",
                             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                            color = Color.White
+                            color = InkPrimary
                         )
                         Text(
                             text = "${job.title} • ${job.previewMatchScore}% Fit",
                             style = MaterialTheme.typography.bodySmall,
-                            color = Indigo300
+                            color = Cobalt700
                         )
                     }
                 }
                 IconButton(onClick = onDismiss, modifier = Modifier.size(48.dp)) {
-                    Icon(Icons.Rounded.Close, contentDescription = "Close CV editor", tint = Slate400)
+                    Icon(Icons.Rounded.Close, contentDescription = "Close CV editor", tint = InkMuted)
                 }
             }
 
@@ -374,8 +375,8 @@ fun ResumeCustomizerModalSheet(
             Surface(
                 onClick = { jdPreviewExpanded = !jdPreviewExpanded },
                 shape = RoundedCornerShape(12.dp),
-                color = Slate950,
-                border = BorderStroke(1.dp, Slate800),
+                color = SurfaceMuted,
+                border = BorderStroke(1.dp, BorderHairline),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(12.dp)) {
@@ -387,13 +388,13 @@ fun ResumeCustomizerModalSheet(
                         Text(
                             text = "Target Job Description (${job.tags.joinToString(", ")})",
                             style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-                            color = Slate200,
+                            color = InkPrimary,
                             modifier = Modifier.weight(1f)
                         )
                         Icon(
                             imageVector = if (jdPreviewExpanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
                             contentDescription = "Toggle job description preview",
-                            tint = Slate400
+                            tint = InkMuted
                         )
                     }
                     if (jdPreviewExpanded) {
@@ -401,7 +402,7 @@ fun ResumeCustomizerModalSheet(
                         Text(
                             text = job.fullDescription.ifBlank { job.summary },
                             style = MaterialTheme.typography.bodySmall,
-                            color = Slate300
+                            color = InkSecondary
                         )
                     }
                 }
@@ -411,7 +412,7 @@ fun ResumeCustomizerModalSheet(
             Text(
                 text = "1. TOGGLE EXTRA SKILLS TO INJECT INTO CV",
                 style = MaterialTheme.typography.labelSmall,
-                color = Indigo400
+                color = Cobalt700
             )
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -424,16 +425,16 @@ fun ResumeCustomizerModalSheet(
                         onClick = { onToggleExtraSkill(skill) },
                         label = { Text(skill, style = MaterialTheme.typography.labelSmall) },
                         colors = FilterChipDefaults.filterChipColors(
-                            containerColor = Slate950,
-                            labelColor = Slate300,
-                            selectedContainerColor = Amber500.copy(alpha = 0.22f),
-                            selectedLabelColor = Amber300
+                            containerColor = SurfaceMuted,
+                            labelColor = InkSecondary,
+                            selectedContainerColor = WarmAmberSoft,
+                            selectedLabelColor = WarmAmber700
                         ),
                         border = FilterChipDefaults.filterChipBorder(
                             enabled = true,
                             selected = selected,
-                            borderColor = Slate800,
-                            selectedBorderColor = Amber400
+                            borderColor = BorderHairline,
+                            selectedBorderColor = WarmAmberBorder
                         )
                     )
                 }
@@ -442,14 +443,14 @@ fun ResumeCustomizerModalSheet(
             // Strategy + AI Tailor Row
             Surface(
                 shape = RoundedCornerShape(10.dp),
-                color = Slate950.copy(alpha = 0.85f),
-                border = BorderStroke(1.dp, Slate800),
+                color = SurfaceMuted,
+                border = BorderStroke(1.dp, BorderHairline),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(
                     text = modalState.rationaleText,
                     style = MaterialTheme.typography.bodySmall,
-                    color = Slate300,
+                    color = InkSecondary,
                     modifier = Modifier.padding(10.dp)
                 )
             }
@@ -462,16 +463,16 @@ fun ResumeCustomizerModalSheet(
                 OutlinedTextField(
                     value = modalState.quickTweakText,
                     onValueChange = onQuickTweakChange,
-                    placeholder = { Text("Add specific project or tweak note...", color = Slate500) },
+                    placeholder = { Text("Add specific project or tweak note...", color = InkSubtle) },
                     singleLine = true,
                     shape = RoundedCornerShape(12.dp),
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedContainerColor = Slate950,
-                        unfocusedContainerColor = Slate950,
-                        focusedBorderColor = Indigo500,
-                        unfocusedBorderColor = Slate800,
-                        focusedTextColor = Color.White,
-                        unfocusedTextColor = Color.White
+                        focusedContainerColor = SurfaceMuted,
+                        unfocusedContainerColor = SurfaceMuted,
+                        focusedBorderColor = Cobalt500,
+                        unfocusedBorderColor = BorderHairline,
+                        focusedTextColor = InkPrimary,
+                        unfocusedTextColor = InkPrimary
                     ),
                     modifier = Modifier.weight(1f)
                 )
@@ -480,15 +481,15 @@ fun ResumeCustomizerModalSheet(
                     enabled = !modalState.isAiTailoring,
                     shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = Indigo600,
-                        contentColor = Color.White
+                        containerColor = Cobalt600,
+                        contentColor = PureWhite
                     ),
                     modifier = Modifier
                         .height(52.dp)
                         .testTag("modal_retailor_button")
                 ) {
                     if (modalState.isAiTailoring) {
-                        CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp, color = Color.White)
+                        CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp, color = PureWhite)
                         Spacer(modifier = Modifier.width(6.dp))
                         Text("Tailoring...")
                     } else {
@@ -503,11 +504,11 @@ fun ResumeCustomizerModalSheet(
                 Text(
                     text = modalState.aiErrorMessage,
                     style = MaterialTheme.typography.bodySmall,
-                    color = Rose300
+                    color = Coral700
                 )
             }
 
-            HorizontalDivider(color = Slate800)
+            HorizontalDivider(color = BorderHairline)
 
             // 2. Editable CV Field
             Row(
@@ -518,7 +519,7 @@ fun ResumeCustomizerModalSheet(
                 Text(
                     text = "2. EDITABLE CV FOR ${job.company.uppercase()}",
                     style = MaterialTheme.typography.labelSmall,
-                    color = Emerald400
+                    color = Mint700
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     OutlinedButton(
@@ -527,8 +528,8 @@ fun ResumeCustomizerModalSheet(
                             onNotifyToast("Tailored CV copied to clipboard!")
                         },
                         shape = RoundedCornerShape(10.dp),
-                        border = BorderStroke(1.dp, Slate700),
-                        colors = ButtonDefaults.outlinedButtonColors(containerColor = Slate800, contentColor = Slate200),
+                        border = BorderStroke(1.dp, BorderSubtle),
+                        colors = ButtonDefaults.outlinedButtonColors(containerColor = SurfaceMuted, contentColor = InkPrimary),
                         modifier = Modifier.height(48.dp)
                     ) {
                         Icon(Icons.Rounded.ContentCopy, contentDescription = null, modifier = Modifier.size(14.dp))
@@ -539,17 +540,17 @@ fun ResumeCustomizerModalSheet(
                         onClick = onSaveTailoredCv,
                         enabled = !modalState.isSavingDraft,
                         shape = RoundedCornerShape(10.dp),
-                        border = BorderStroke(1.dp, Emerald500.copy(alpha = 0.45f)),
+                        border = BorderStroke(1.dp, MintBorder),
                         colors = ButtonDefaults.outlinedButtonColors(
-                            containerColor = Emerald500.copy(alpha = 0.14f),
-                            contentColor = Emerald300
+                            containerColor = MintSoft,
+                            contentColor = Mint700
                         ),
                         modifier = Modifier
                             .height(48.dp)
                             .testTag("modal_save_cv_button")
                     ) {
                         if (modalState.isSavingDraft) {
-                            CircularProgressIndicator(modifier = Modifier.size(14.dp), strokeWidth = 2.dp, color = Emerald300)
+                            CircularProgressIndicator(modifier = Modifier.size(14.dp), strokeWidth = 2.dp, color = Mint700)
                         } else {
                             Icon(Icons.Rounded.Save, contentDescription = null, modifier = Modifier.size(14.dp))
                         }
@@ -568,14 +569,14 @@ fun ResumeCustomizerModalSheet(
                     fontFamily = JetBrainsMonoFamily,
                     fontSize = 12.sp,
                     lineHeight = 18.sp,
-                    color = Color.White
+                    color = InkPrimary
                 ),
                 shape = RoundedCornerShape(14.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = Slate950,
-                    unfocusedContainerColor = Slate950,
-                    focusedBorderColor = Emerald500,
-                    unfocusedBorderColor = Slate800
+                    focusedContainerColor = SurfaceMuted,
+                    unfocusedContainerColor = SurfaceMuted,
+                    focusedBorderColor = Mint500,
+                    unfocusedBorderColor = BorderHairline
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -585,8 +586,8 @@ fun ResumeCustomizerModalSheet(
             // Company Loop Preview
             Surface(
                 shape = RoundedCornerShape(12.dp),
-                color = Slate950.copy(alpha = 0.9f),
-                border = BorderStroke(1.dp, Slate800),
+                color = SurfaceMuted,
+                border = BorderStroke(1.dp, BorderHairline),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
@@ -599,22 +600,22 @@ fun ResumeCustomizerModalSheet(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Icon(Icons.Rounded.AccountTree, contentDescription = null, tint = Purple400, modifier = Modifier.size(15.dp))
+                            Icon(Icons.Rounded.AccountTree, contentDescription = null, tint = Violet600, modifier = Modifier.size(15.dp))
                             Text(
                                 text = "Expected Rounds (Full Extraction Runs on Apply)",
                                 style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-                                color = Color.White
+                                color = InkPrimary
                             )
                         }
                         Surface(
                             shape = RoundedCornerShape(6.dp),
-                            color = Purple500.copy(alpha = 0.16f),
-                            border = BorderStroke(1.dp, Purple500.copy(alpha = 0.35f))
+                            color = VioletSoft,
+                            border = BorderStroke(1.dp, VioletBorder)
                         ) {
                             Text(
                                 text = modalState.loopSourceTag,
                                 style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
-                                color = Purple300,
+                                color = Violet700,
                                 modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
                             )
                         }
@@ -627,13 +628,13 @@ fun ResumeCustomizerModalSheet(
                         modalState.roundsPreview.forEachIndexed { idx, roundTitle ->
                             Surface(
                                 shape = RoundedCornerShape(7.dp),
-                                color = Slate900,
-                                border = BorderStroke(1.dp, Slate700)
+                                color = PureWhite,
+                                border = BorderStroke(1.dp, BorderHairline)
                             ) {
                                 Text(
                                     text = "${idx + 1}. $roundTitle",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = Slate300,
+                                    color = InkSecondary,
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                                 )
                             }
@@ -650,8 +651,8 @@ fun ResumeCustomizerModalSheet(
                         }
                     },
                     shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(1.dp, Slate700),
-                    colors = ButtonDefaults.outlinedButtonColors(containerColor = Slate800, contentColor = Slate200),
+                    border = BorderStroke(1.dp, BorderSubtle),
+                    colors = ButtonDefaults.outlinedButtonColors(containerColor = SurfaceMuted, contentColor = InkPrimary),
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(48.dp)
@@ -672,7 +673,7 @@ fun ResumeCustomizerModalSheet(
             ) {
                 Box(
                     modifier = Modifier
-                        .background(Brush.horizontalGradient(listOf(Indigo600, Emerald600)))
+                        .background(Brush.horizontalGradient(listOf(Cobalt600, Mint600)))
                         .padding(horizontal = 16.dp),
                     contentAlignment = Alignment.Center
                 ) {
@@ -681,18 +682,18 @@ fun ResumeCustomizerModalSheet(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         if (modalState.isSubmittingApply) {
-                            CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = Color.White)
+                            CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = PureWhite)
                             Text(
                                 text = "Submitting & Starting Extraction...",
                                 style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-                                color = Color.White
+                                color = PureWhite
                             )
                         } else {
-                            Icon(Icons.Rounded.CheckCircleOutline, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Rounded.CheckCircleOutline, contentDescription = null, tint = PureWhite, modifier = Modifier.size(18.dp))
                             Text(
                                 text = "Apply & Extract Company Loop",
                                 style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-                                color = Color.White
+                                color = PureWhite
                             )
                         }
                     }
@@ -713,19 +714,19 @@ fun OutcomeFeedbackDialog(
     val passed = dialogState.passed
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = Slate900,
-        titleContentColor = Color.White,
-        textContentColor = Slate200,
+        containerColor = PureWhite,
+        titleContentColor = InkPrimary,
+        textContentColor = InkSecondary,
         icon = {
             Surface(
                 shape = CircleShape,
-                color = if (passed) Emerald500.copy(alpha = 0.2f) else Amber500.copy(alpha = 0.2f),
-                border = BorderStroke(1.dp, if (passed) Emerald400 else Amber400)
+                color = if (passed) MintSoft else WarmAmberSoft,
+                border = BorderStroke(1.dp, if (passed) MintBorder else WarmAmberBorder)
             ) {
                 Icon(
                     imageVector = if (passed) Icons.Rounded.EmojiEvents else Icons.Rounded.Favorite,
                     contentDescription = null,
-                    tint = if (passed) Emerald300 else Amber300,
+                    tint = if (passed) Mint600 else WarmAmber600,
                     modifier = Modifier
                         .padding(12.dp)
                         .size(28.dp)
@@ -751,7 +752,7 @@ fun OutcomeFeedbackDialog(
                         "Stage: ${dialogState.stageTitle} • ${dialogState.company}"
                     },
                     style = MaterialTheme.typography.labelMedium,
-                    color = if (passed) Emerald300 else Indigo300
+                    color = if (passed) Mint700 else Cobalt700
                 )
 
                 if (dialogState.isGeneratingFeedback) {
@@ -760,27 +761,27 @@ fun OutcomeFeedbackDialog(
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                         modifier = Modifier.padding(vertical = 8.dp)
                     ) {
-                        CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp, color = Indigo400)
+                        CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp, color = Cobalt600)
                         Text(
                             text = if (passed) "Crafting your celebration note..." else "Preparing positive reaffirmation & next-step feedback...",
                             style = MaterialTheme.typography.bodySmall,
-                            color = Slate300
+                            color = InkSecondary
                         )
                     }
                 } else {
                     Surface(
                         shape = RoundedCornerShape(12.dp),
-                        color = Slate950,
+                        color = SurfaceMuted,
                         border = BorderStroke(
                             1.dp,
-                            if (passed) Emerald500.copy(alpha = 0.35f) else Amber500.copy(alpha = 0.35f)
+                            if (passed) MintBorder else WarmAmberBorder
                         ),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
                             text = dialogState.feedbackText,
                             style = MaterialTheme.typography.bodyMedium,
-                            color = Slate200,
+                            color = InkPrimary,
                             modifier = Modifier.padding(12.dp)
                         )
                     }
@@ -791,8 +792,8 @@ fun OutcomeFeedbackDialog(
             Button(
                 onClick = onDismiss,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = if (passed) Emerald600 else Indigo600,
-                    contentColor = Color.White
+                    containerColor = if (passed) Mint600 else Cobalt600,
+                    contentColor = PureWhite
                 ),
                 modifier = Modifier
                     .height(48.dp)
@@ -816,9 +817,9 @@ fun TrackExternalJobDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = Slate900,
-        titleContentColor = Color.White,
-        textContentColor = Slate300,
+        containerColor = PureWhite,
+        titleContentColor = InkPrimary,
+        textContentColor = InkSecondary,
         title = {
             Text(
                 text = "Log External Company Application",
@@ -830,21 +831,21 @@ fun TrackExternalJobDialog(
                 Text(
                     text = "Enter any company name (e.g., Google, Stripe, GitLab, Shopify) and we'll extract its interview loop in parallel.",
                     style = MaterialTheme.typography.bodySmall,
-                    color = Slate400
+                    color = InkMuted
                 )
                 OutlinedTextField(
                     value = company,
                     onValueChange = { company = it },
                     label = { Text("Company Name *") },
-                    placeholder = { Text("e.g., Google, Stripe, Anthropic") },
+                    placeholder = { Text("e.g., Google, Stripe, Anthropic", color = InkSubtle) },
                     singleLine = true,
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedContainerColor = Slate950,
-                        unfocusedContainerColor = Slate950,
-                        focusedBorderColor = Indigo500,
-                        unfocusedBorderColor = Slate800,
-                        focusedTextColor = Color.White,
-                        unfocusedTextColor = Color.White
+                        focusedContainerColor = SurfaceMuted,
+                        unfocusedContainerColor = SurfaceMuted,
+                        focusedBorderColor = Cobalt500,
+                        unfocusedBorderColor = BorderHairline,
+                        focusedTextColor = InkPrimary,
+                        unfocusedTextColor = InkPrimary
                     ),
                     modifier = Modifier
                         .fillMaxWidth()
@@ -854,15 +855,15 @@ fun TrackExternalJobDialog(
                     value = role,
                     onValueChange = { role = it },
                     label = { Text("Role Title *") },
-                    placeholder = { Text("e.g., Backend Engineer, Technical Support") },
+                    placeholder = { Text("e.g., Backend Engineer, Technical Support", color = InkSubtle) },
                     singleLine = true,
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedContainerColor = Slate950,
-                        unfocusedContainerColor = Slate950,
-                        focusedBorderColor = Indigo500,
-                        unfocusedBorderColor = Slate800,
-                        focusedTextColor = Color.White,
-                        unfocusedTextColor = Color.White
+                        focusedContainerColor = SurfaceMuted,
+                        unfocusedContainerColor = SurfaceMuted,
+                        focusedBorderColor = Cobalt500,
+                        unfocusedBorderColor = BorderHairline,
+                        focusedTextColor = InkPrimary,
+                        unfocusedTextColor = InkPrimary
                     ),
                     modifier = Modifier
                         .fillMaxWidth()
@@ -872,15 +873,15 @@ fun TrackExternalJobDialog(
                     value = url,
                     onValueChange = { url = it },
                     label = { Text("Job Posting URL (Optional)") },
-                    placeholder = { Text("https://...") },
+                    placeholder = { Text("https://...", color = InkSubtle) },
                     singleLine = true,
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedContainerColor = Slate950,
-                        unfocusedContainerColor = Slate950,
-                        focusedBorderColor = Indigo500,
-                        unfocusedBorderColor = Slate800,
-                        focusedTextColor = Color.White,
-                        unfocusedTextColor = Color.White
+                        focusedContainerColor = SurfaceMuted,
+                        unfocusedContainerColor = SurfaceMuted,
+                        focusedBorderColor = Cobalt500,
+                        unfocusedBorderColor = BorderHairline,
+                        focusedTextColor = InkPrimary,
+                        unfocusedTextColor = InkPrimary
                     ),
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -891,12 +892,12 @@ fun TrackExternalJobDialog(
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedContainerColor = Slate950,
-                        unfocusedContainerColor = Slate950,
-                        focusedBorderColor = Indigo500,
-                        unfocusedBorderColor = Slate800,
-                        focusedTextColor = Color.White,
-                        unfocusedTextColor = Color.White
+                        focusedContainerColor = SurfaceMuted,
+                        unfocusedContainerColor = SurfaceMuted,
+                        focusedBorderColor = Cobalt500,
+                        unfocusedBorderColor = BorderHairline,
+                        focusedTextColor = InkPrimary,
+                        unfocusedTextColor = InkPrimary
                     ),
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -913,7 +914,7 @@ fun TrackExternalJobDialog(
                     )
                 },
                 enabled = company.isNotBlank() && role.isNotBlank(),
-                colors = ButtonDefaults.buttonColors(containerColor = Indigo600, contentColor = Color.White),
+                colors = ButtonDefaults.buttonColors(containerColor = Cobalt600, contentColor = PureWhite),
                 modifier = Modifier
                     .height(48.dp)
                     .testTag("submit_manual_app_button")
@@ -926,7 +927,7 @@ fun TrackExternalJobDialog(
                 onClick = onDismiss,
                 modifier = Modifier.height(48.dp)
             ) {
-                Text("Cancel", color = Slate300)
+                Text("Cancel", color = InkMuted)
             }
         }
     )

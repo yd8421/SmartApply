@@ -1,6 +1,7 @@
 package com.example.ui.components
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,12 +23,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Logout
-import androidx.compose.material.icons.rounded.Radar
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -37,32 +38,153 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.model.JobPriorityTier
-import com.example.ui.theme.Amber300
-import com.example.ui.theme.Amber400
-import com.example.ui.theme.Amber500
-import com.example.ui.theme.Emerald300
-import com.example.ui.theme.Emerald400
-import com.example.ui.theme.Emerald500
-import com.example.ui.theme.Indigo300
-import com.example.ui.theme.Indigo500
+import com.example.ui.theme.BorderHairline
+import com.example.ui.theme.Cobalt600
+import com.example.ui.theme.Cobalt700
+import com.example.ui.theme.CobaltBorder
+import com.example.ui.theme.CobaltSoft
+import com.example.ui.theme.InkMuted
+import com.example.ui.theme.InkPrimary
+import com.example.ui.theme.InkSecondary
 import com.example.ui.theme.JetBrainsMonoFamily
-import com.example.ui.theme.Purple500
-import com.example.ui.theme.Sky300
-import com.example.ui.theme.Sky400
-import com.example.ui.theme.Slate300
-import com.example.ui.theme.Slate400
-import com.example.ui.theme.Slate700
-import com.example.ui.theme.Slate800
-import com.example.ui.theme.Slate900
-import com.example.ui.theme.Slate950
+import com.example.ui.theme.Mint500
+import com.example.ui.theme.Mint600
+import com.example.ui.theme.Mint700
+import com.example.ui.theme.MintBorder
+import com.example.ui.theme.MintSoft
+import com.example.ui.theme.PureWhite
+import com.example.ui.theme.SurfaceMuted
+import com.example.ui.theme.WarmAmber600
+import com.example.ui.theme.WarmAmber700
+import com.example.ui.theme.WarmAmberBorder
+import com.example.ui.theme.WarmAmberSoft
+
+/**
+ * Custom SmartApply symbol: sleek folded resume frame + upward checkmark spark.
+ */
+@Composable
+fun SmartApplySymbolMark(
+    size: Dp = 36.dp,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        shape = RoundedCornerShape((size.value * 0.28f).dp),
+        color = PureWhite,
+        border = BorderStroke(1.dp, BorderHairline),
+        shadowElevation = 2.dp,
+        modifier = modifier.size(size)
+    ) {
+        Canvas(
+            modifier = Modifier
+                .padding((size.value * 0.18f).dp)
+                .size(size)
+        ) {
+            val w = this.size.width
+            val h = this.size.height
+            val strokeW = (w * 0.11f).coerceAtLeast(2.2f)
+
+            // Folded document outline in Electric Cobalt
+            val docPath = Path().apply {
+                moveTo(w * 0.14f, h * 0.42f)
+                lineTo(w * 0.14f, h * 0.30f)
+                lineTo(w * 0.38f, h * 0.08f)
+                lineTo(w * 0.74f, h * 0.08f)
+                moveTo(w * 0.38f, h * 0.08f)
+                lineTo(w * 0.38f, h * 0.30f)
+                lineTo(w * 0.14f, h * 0.30f)
+                moveTo(w * 0.78f, h * 0.56f)
+                lineTo(w * 0.78f, h * 0.88f)
+                lineTo(w * 0.44f, h * 0.88f)
+            }
+            drawPath(
+                path = docPath,
+                color = Cobalt600,
+                style = Stroke(width = strokeW, cap = StrokeCap.Round, join = StrokeJoin.Round)
+            )
+
+            // Upward checkmark-arrow spark in Mint Emerald
+            val sparkPath = Path().apply {
+                moveTo(w * 0.18f, h * 0.62f)
+                lineTo(w * 0.38f, h * 0.82f)
+                lineTo(w * 0.86f, h * 0.22f)
+            }
+            drawPath(
+                path = sparkPath,
+                brush = Brush.linearGradient(
+                    colors = listOf(Cobalt600, Mint500),
+                    start = Offset(w * 0.18f, h * 0.82f),
+                    end = Offset(w * 0.88f, h * 0.18f)
+                ),
+                style = Stroke(width = strokeW * 1.2f, cap = StrokeCap.Round, join = StrokeJoin.Round)
+            )
+
+            // Arrowhead tips at top-right
+            val tipPath = Path().apply {
+                moveTo(w * 0.66f, h * 0.22f)
+                lineTo(w * 0.88f, h * 0.20f)
+                lineTo(w * 0.86f, h * 0.42f)
+            }
+            drawPath(
+                path = tipPath,
+                color = Mint600,
+                style = Stroke(width = strokeW * 1.1f, cap = StrokeCap.Round, join = StrokeJoin.Round)
+            )
+        }
+    }
+}
+
+@Composable
+fun SmartApplyBrandLockup(
+    large: Boolean = false,
+    showSubtitle: Boolean = false,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(if (large) 12.dp else 10.dp),
+        modifier = modifier
+    ) {
+        SmartApplySymbolMark(size = if (large) 44.dp else 36.dp)
+        Column {
+            Text(
+                text = buildAnnotatedString {
+                    withStyle(SpanStyle(color = InkPrimary, fontWeight = FontWeight.ExtraBold)) {
+                        append("Smart")
+                    }
+                    withStyle(SpanStyle(color = Cobalt600, fontWeight = FontWeight.ExtraBold)) {
+                        append("Apply")
+                    }
+                },
+                style = if (large) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.titleLarge,
+                maxLines = 1
+            )
+            if (showSubtitle) {
+                Text(
+                    text = "Tailored remote applications",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = InkMuted,
+                    maxLines = 1
+                )
+            }
+        }
+    }
+}
 
 @Composable
 fun TopPulseHeaderBar(
@@ -73,100 +195,48 @@ fun TopPulseHeaderBar(
     modifier: Modifier = Modifier
 ) {
     Surface(
-        color = Slate900.copy(alpha = 0.94f),
-        border = BorderStroke(0.8.dp, Slate800),
+        color = PureWhite,
         modifier = modifier.fillMaxWidth()
     ) {
-        Row(
-            modifier = Modifier
-                .windowInsetsPadding(WindowInsets.statusBars)
-                .padding(horizontal = 14.dp, vertical = 10.dp)
-                .fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
             Row(
+                modifier = Modifier
+                    .windowInsetsPadding(WindowInsets.statusBars)
+                    .padding(horizontal = 14.dp, vertical = 10.dp)
+                    .fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.weight(1f)
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(36.dp)
-                        .clip(RoundedCornerShape(11.dp))
-                        .background(
-                            Brush.linearGradient(
-                                colors = listOf(Indigo500, Purple500, Emerald400)
-                            )
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Radar,
-                        contentDescription = "SmartApply logo",
-                        tint = Color.White,
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
-                Spacer(modifier = Modifier.width(10.dp))
-                Column(modifier = Modifier.weight(1f)) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Text(
-                            text = "SmartApply",
-                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                            color = Color.White,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Surface(
-                            shape = CircleShape,
-                            color = Emerald500.copy(alpha = 0.15f),
-                            border = BorderStroke(1.dp, Emerald500.copy(alpha = 0.35f))
-                        ) {
-                            Text(
-                                text = "REMOTE",
-                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
-                                color = Emerald400,
-                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
-                            )
-                        }
-                    }
-                    if (!compactHeader) {
-                        Text(
-                            text = "Priority Feed • Editable CV • Company Loop Tracker",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = Slate400,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
-            }
-
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                DailyQuotaPill(
-                    appliedToday = appliedTodayCount,
-                    dailyTarget = dailyTarget
+                SmartApplyBrandLockup(
+                    large = false,
+                    showSubtitle = !compactHeader,
+                    modifier = Modifier.weight(1f)
                 )
-                IconButton(
-                    onClick = onSignOut,
-                    modifier = Modifier
-                        .size(48.dp)
-                        .testTag("sign_out_button")
+
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Rounded.Logout,
-                        contentDescription = "Sign out",
-                        tint = Slate400,
-                        modifier = Modifier.size(20.dp)
+                    DailyQuotaPill(
+                        appliedToday = appliedTodayCount,
+                        dailyTarget = dailyTarget
                     )
+                    IconButton(
+                        onClick = onSignOut,
+                        modifier = Modifier
+                            .size(48.dp)
+                            .testTag("sign_out_button")
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.Logout,
+                            contentDescription = "Sign out",
+                            tint = InkSecondary,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
                 }
             }
+            HorizontalDivider(color = BorderHairline, thickness = 1.dp)
         }
     }
 }
@@ -180,8 +250,8 @@ fun DailyQuotaPill(
     val fraction = (appliedToday.toFloat() / dailyTarget.coerceAtLeast(1)).coerceIn(0f, 1f)
     Surface(
         shape = RoundedCornerShape(12.dp),
-        color = Slate950,
-        border = BorderStroke(1.dp, Slate800),
+        color = SurfaceMuted,
+        border = BorderStroke(1.dp, BorderHairline),
         modifier = modifier
     ) {
         Row(
@@ -191,14 +261,14 @@ fun DailyQuotaPill(
         ) {
             Column(horizontalAlignment = Alignment.End) {
                 Text(
-                    text = "DAILY GOAL",
+                    text = "GOAL",
                     style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
-                    color = Slate400
+                    color = InkMuted
                 )
                 Text(
                     text = "$appliedToday / $dailyTarget",
                     style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
-                    color = Emerald400
+                    color = Mint700
                 )
             }
             Box(
@@ -206,14 +276,14 @@ fun DailyQuotaPill(
                     .width(34.dp)
                     .height(6.dp)
                     .clip(CircleShape)
-                    .background(Slate800)
+                    .background(BorderHairline)
             ) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth(fraction)
                         .height(6.dp)
                         .clip(CircleShape)
-                        .background(Brush.horizontalGradient(listOf(Indigo500, Emerald400)))
+                        .background(Brush.horizontalGradient(listOf(Cobalt600, Mint500)))
                 )
             }
         }
@@ -226,21 +296,9 @@ fun PriorityTierPill(
     modifier: Modifier = Modifier
 ) {
     val (bg, border, fg) = when (tier) {
-        JobPriorityTier.TARGET_ROLE -> Triple(
-            Emerald500.copy(alpha = 0.16f),
-            Emerald500.copy(alpha = 0.42f),
-            Emerald300
-        )
-        JobPriorityTier.SKILL_MATCH -> Triple(
-            Indigo500.copy(alpha = 0.18f),
-            Sky400.copy(alpha = 0.4f),
-            Sky300
-        )
-        JobPriorityTier.GENERIC_ENTRY -> Triple(
-            Amber500.copy(alpha = 0.15f),
-            Amber500.copy(alpha = 0.38f),
-            Amber300
-        )
+        JobPriorityTier.TARGET_ROLE -> Triple(MintSoft, MintBorder, Mint700)
+        JobPriorityTier.SKILL_MATCH -> Triple(CobaltSoft, CobaltBorder, Cobalt700)
+        JobPriorityTier.GENERIC_ENTRY -> Triple(WarmAmberSoft, WarmAmberBorder, WarmAmber700)
     }
 
     Surface(
@@ -265,8 +323,8 @@ fun MissingResumeWarningBanner(
 ) {
     Surface(
         shape = RoundedCornerShape(18.dp),
-        color = Amber500.copy(alpha = 0.11f),
-        border = BorderStroke(1.dp, Amber500.copy(alpha = 0.4f)),
+        color = WarmAmberSoft,
+        border = BorderStroke(1.dp, WarmAmberBorder),
         modifier = modifier
             .fillMaxWidth()
             .testTag("missing_resume_banner")
@@ -281,12 +339,13 @@ fun MissingResumeWarningBanner(
             ) {
                 Surface(
                     shape = RoundedCornerShape(12.dp),
-                    color = Amber500.copy(alpha = 0.2f)
+                    color = PureWhite,
+                    border = BorderStroke(1.dp, WarmAmberBorder)
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.WarningAmber,
                         contentDescription = "Resume required warning",
-                        tint = Amber400,
+                        tint = WarmAmber600,
                         modifier = Modifier
                             .padding(8.dp)
                             .size(20.dp)
@@ -294,15 +353,15 @@ fun MissingResumeWarningBanner(
                 }
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Upload Your Resume to Unlock Full Skill Ranking & CV Pre-fill",
+                        text = "Add Your Resume to Unlock Skill Matching",
                         style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                        color = Amber300
+                        color = InkPrimary
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = "You haven't saved a resume yet. Accessible least-skill jobs are shown first; upload your resume & extra skills to unlock deeper matches.",
+                        text = "Accessible entry roles are listed first. Upload or paste your resume to rank technical matches and pre-fill your CV.",
                         style = MaterialTheme.typography.bodySmall,
-                        color = Amber300.copy(alpha = 0.85f)
+                        color = InkSecondary
                     )
                 }
             }
@@ -310,15 +369,15 @@ fun MissingResumeWarningBanner(
                 onClick = onGoToResume,
                 shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Amber500,
-                    contentColor = Slate950
+                    containerColor = WarmAmber600,
+                    contentColor = PureWhite
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(48.dp)
                     .testTag("missing_resume_upload_cta")
             ) {
-                Text("Upload / Paste Resume & Extra Skills", style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold))
+                Text("Add Resume & Extra Skills", style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold))
             }
         }
     }
@@ -327,14 +386,15 @@ fun MissingResumeWarningBanner(
 @Composable
 fun GlassPanelCard(
     modifier: Modifier = Modifier,
-    borderColor: Color = Slate700.copy(alpha = 0.6f),
-    containerColor: Color = Slate900.copy(alpha = 0.9f),
+    borderColor: Color = BorderHairline,
+    containerColor: Color = PureWhite,
     content: @Composable ColumnScope.() -> Unit
 ) {
     Card(
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(containerColor = containerColor),
         border = BorderStroke(1.dp, borderColor),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
         modifier = modifier.fillMaxWidth()
     ) {
         Column(
@@ -351,9 +411,9 @@ fun MatchScoreBadge(
     modifier: Modifier = Modifier
 ) {
     val isTop = score >= 80 || tier == JobPriorityTier.TARGET_ROLE
-    val bg = if (isTop) Emerald500.copy(alpha = 0.16f) else Amber500.copy(alpha = 0.16f)
-    val border = if (isTop) Emerald500.copy(alpha = 0.4f) else Amber500.copy(alpha = 0.4f)
-    val textColor = if (isTop) Emerald300 else Amber300
+    val bg = if (isTop) MintSoft else CobaltSoft
+    val border = if (isTop) MintBorder else CobaltBorder
+    val textColor = if (isTop) Mint700 else Cobalt700
     val prefix = if (isTop) "★" else "⚡"
 
     Column(horizontalAlignment = Alignment.End, modifier = modifier) {
@@ -380,7 +440,7 @@ fun MatchScoreBadge(
                 JobPriorityTier.GENERIC_ENTRY -> "Accessible"
             },
             style = MaterialTheme.typography.labelSmall,
-            color = Slate400
+            color = InkMuted
         )
     }
 }
@@ -390,9 +450,9 @@ fun MatchScoreBadge(
 fun MonoTagChipRow(
     tags: List<String>,
     highlightedTags: Set<String> = emptySet(),
-    highlightColor: Color = Indigo300,
-    highlightContainer: Color = Indigo500.copy(alpha = 0.16f),
-    highlightBorder: Color = Indigo500.copy(alpha = 0.35f),
+    highlightColor: Color = Cobalt700,
+    highlightContainer: Color = CobaltSoft,
+    highlightBorder: Color = CobaltBorder,
     prefix: String = ""
 ) {
     FlowRow(
@@ -400,15 +460,17 @@ fun MonoTagChipRow(
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         tags.forEach { tag ->
-            val highlighted = highlightedTags.isEmpty() || highlightedTags.any {
+            val highlighted = highlightedTags.isNotEmpty() && highlightedTags.any {
                 it.equals(tag, ignoreCase = true)
             }
+            val allHighlighted = highlightedTags.isEmpty()
+            val active = highlighted || allHighlighted
             Surface(
-                shape = RoundedCornerShape(7.dp),
-                color = if (highlighted) highlightContainer else Slate900,
+                shape = RoundedCornerShape(8.dp),
+                color = if (active) highlightContainer else SurfaceMuted,
                 border = BorderStroke(
                     width = 1.dp,
-                    color = if (highlighted) highlightBorder else Slate800
+                    color = if (active) highlightBorder else BorderHairline
                 )
             ) {
                 Text(
@@ -417,7 +479,7 @@ fun MonoTagChipRow(
                         fontFamily = JetBrainsMonoFamily,
                         fontSize = 11.sp
                     ),
-                    color = if (highlighted) highlightColor else Slate300,
+                    color = if (active) highlightColor else InkSecondary,
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                 )
             }

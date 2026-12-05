@@ -41,6 +41,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -50,7 +51,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextStyle
@@ -62,27 +62,28 @@ import com.example.data.UiPlaceholderCatalog
 import com.example.model.RemotePulseUiState
 import com.example.ui.components.GlassPanelCard
 import com.example.ui.components.MonoTagChipRow
-import com.example.ui.theme.Amber300
-import com.example.ui.theme.Amber500
-import com.example.ui.theme.Emerald300
-import com.example.ui.theme.Emerald400
-import com.example.ui.theme.Emerald500
-import com.example.ui.theme.Emerald600
-import com.example.ui.theme.Indigo300
-import com.example.ui.theme.Indigo400
-import com.example.ui.theme.Indigo500
-import com.example.ui.theme.Indigo600
+import com.example.ui.theme.BorderHairline
+import com.example.ui.theme.BorderSubtle
+import com.example.ui.theme.Cobalt600
+import com.example.ui.theme.Cobalt700
+import com.example.ui.theme.CobaltBorder
+import com.example.ui.theme.CobaltSoft
+import com.example.ui.theme.Coral700
+import com.example.ui.theme.CoralBorder
+import com.example.ui.theme.CoralSoft
+import com.example.ui.theme.InkMuted
+import com.example.ui.theme.InkPrimary
+import com.example.ui.theme.InkSecondary
 import com.example.ui.theme.JetBrainsMonoFamily
-import com.example.ui.theme.Rose300
-import com.example.ui.theme.Rose500
-import com.example.ui.theme.Slate200
-import com.example.ui.theme.Slate300
-import com.example.ui.theme.Slate400
-import com.example.ui.theme.Slate500
-import com.example.ui.theme.Slate700
-import com.example.ui.theme.Slate800
-import com.example.ui.theme.Slate900
-import com.example.ui.theme.Slate950
+import com.example.ui.theme.Mint600
+import com.example.ui.theme.Mint700
+import com.example.ui.theme.MintBorder
+import com.example.ui.theme.MintSoft
+import com.example.ui.theme.PureWhite
+import com.example.ui.theme.SurfaceMuted
+import com.example.ui.theme.WarmAmber700
+import com.example.ui.theme.WarmAmberBorder
+import com.example.ui.theme.WarmAmberSoft
 
 @Composable
 fun ResumeStudioScreen(
@@ -294,14 +295,14 @@ private fun MasterResumeCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Icon(Icons.Rounded.Description, contentDescription = null, tint = Emerald400, modifier = Modifier.size(20.dp))
-            Text("Your Resume", style = MaterialTheme.typography.titleLarge, color = Color.White)
+            Icon(Icons.Rounded.Description, contentDescription = null, tint = Mint600, modifier = Modifier.size(20.dp))
+            Text("Your Resume", style = MaterialTheme.typography.titleLarge, color = InkPrimary)
         }
         Spacer(modifier = Modifier.height(4.dp))
         Text(
             text = "Source: $fileName • Starts blank on sign-in. Paste your resume or insert the standard format below.",
             style = MaterialTheme.typography.bodySmall,
-            color = Slate400
+            color = InkSecondary
         )
 
         Spacer(modifier = Modifier.height(12.dp))
@@ -313,16 +314,16 @@ private fun MasterResumeCard(
             OutlinedButton(
                 onClick = onUploadClick,
                 shape = RoundedCornerShape(10.dp),
-                border = BorderStroke(1.dp, Slate700),
+                border = BorderStroke(1.dp, CobaltBorder),
                 colors = ButtonDefaults.outlinedButtonColors(
-                    containerColor = Slate800,
-                    contentColor = Slate200
+                    containerColor = CobaltSoft,
+                    contentColor = Cobalt700
                 ),
                 modifier = Modifier
                     .height(48.dp)
                     .testTag("upload_resume_txt_button")
             ) {
-                Icon(Icons.Rounded.UploadFile, contentDescription = null, modifier = Modifier.size(16.dp), tint = Indigo300)
+                Icon(Icons.Rounded.UploadFile, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(modifier = Modifier.width(6.dp))
                 Text("Upload .txt/.md", style = MaterialTheme.typography.labelMedium)
             }
@@ -330,10 +331,10 @@ private fun MasterResumeCard(
             OutlinedButton(
                 onClick = onClearResume,
                 shape = RoundedCornerShape(10.dp),
-                border = BorderStroke(1.dp, Rose500.copy(alpha = 0.35f)),
+                border = BorderStroke(1.dp, CoralBorder),
                 colors = ButtonDefaults.outlinedButtonColors(
-                    containerColor = Rose500.copy(alpha = 0.12f),
-                    contentColor = Rose300
+                    containerColor = CoralSoft,
+                    contentColor = Coral700
                 ),
                 modifier = Modifier
                     .height(48.dp)
@@ -345,10 +346,10 @@ private fun MasterResumeCard(
             OutlinedButton(
                 onClick = onLoadFormat,
                 shape = RoundedCornerShape(10.dp),
-                border = BorderStroke(1.dp, Slate700),
+                border = BorderStroke(1.dp, BorderSubtle),
                 colors = ButtonDefaults.outlinedButtonColors(
-                    containerColor = Slate800,
-                    contentColor = Slate300
+                    containerColor = PureWhite,
+                    contentColor = InkSecondary
                 ),
                 modifier = Modifier
                     .height(48.dp)
@@ -370,7 +371,7 @@ private fun MasterResumeCard(
                         fontFamily = JetBrainsMonoFamily,
                         fontSize = 11.sp,
                         lineHeight = 16.sp,
-                        color = Slate500
+                        color = InkMuted
                     )
                 )
             },
@@ -380,14 +381,14 @@ private fun MasterResumeCard(
                 fontFamily = JetBrainsMonoFamily,
                 fontSize = 12.sp,
                 lineHeight = 18.sp,
-                color = Slate200
+                color = InkPrimary
             ),
             shape = RoundedCornerShape(14.dp),
             colors = OutlinedTextFieldDefaults.colors(
-                focusedContainerColor = Slate950,
-                unfocusedContainerColor = Slate950,
-                focusedBorderColor = Indigo500,
-                unfocusedBorderColor = Slate800
+                focusedContainerColor = PureWhite,
+                unfocusedContainerColor = SurfaceMuted,
+                focusedBorderColor = Cobalt600,
+                unfocusedBorderColor = BorderHairline
             ),
             modifier = Modifier
                 .fillMaxWidth()
@@ -396,40 +397,39 @@ private fun MasterResumeCard(
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        // Extracted Skills Inspection
         Text(
             text = "Extracted Resume Skills (${extractedSkills.size})",
             style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-            color = Slate300
+            color = InkPrimary
         )
         Spacer(modifier = Modifier.height(6.dp))
         if (extractedSkills.isEmpty()) {
             Surface(
                 shape = RoundedCornerShape(10.dp),
-                color = Amber500.copy(alpha = 0.12f),
-                border = BorderStroke(1.dp, Amber500.copy(alpha = 0.35f)),
+                color = WarmAmberSoft,
+                border = BorderStroke(1.dp, WarmAmberBorder),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(
                     text = "No recognized skills detected yet. Add at least 1 skill or extra cross-domain skill to boost job matches.",
                     style = MaterialTheme.typography.bodySmall,
-                    color = Amber300,
+                    color = WarmAmber700,
                     modifier = Modifier.padding(10.dp)
                 )
             }
         } else {
             MonoTagChipRow(
                 tags = extractedSkills,
-                highlightColor = Emerald300,
-                highlightContainer = Emerald500.copy(alpha = 0.14f),
-                highlightBorder = Emerald500.copy(alpha = 0.35f)
+                highlightColor = Mint700,
+                highlightContainer = MintSoft,
+                highlightBorder = MintBorder
             )
             if (hasLowDemandingSkills) {
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
-                    text = "Note: Accessible least-skill jobs are also prioritized in your feed alongside your matched roles.",
+                    text = "Note: Accessible least-skill jobs are also prioritized in your feed.",
                     style = MaterialTheme.typography.labelSmall,
-                    color = Amber300
+                    color = WarmAmber700
                 )
             }
         }
@@ -444,14 +444,14 @@ private fun MasterResumeCard(
             Text(
                 text = "$wordCount words",
                 style = MaterialTheme.typography.bodySmall,
-                color = Slate400
+                color = InkMuted
             )
             Button(
                 onClick = onSave,
                 shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Emerald600,
-                    contentColor = Color.White
+                    containerColor = Mint600,
+                    contentColor = PureWhite
                 ),
                 modifier = Modifier
                     .height(48.dp)
@@ -490,13 +490,13 @@ private fun TargetAndExtraSkillsCard(
     GlassPanelCard(modifier = modifier) {
         Surface(
             shape = RoundedCornerShape(8.dp),
-            color = Indigo500.copy(alpha = 0.16f),
-            border = BorderStroke(1.dp, Indigo500.copy(alpha = 0.35f))
+            color = CobaltSoft,
+            border = BorderStroke(1.dp, CobaltBorder)
         ) {
             Text(
                 text = "TARGETS & CROSS-DOMAIN SKILLS",
                 style = MaterialTheme.typography.labelSmall,
-                color = Indigo300,
+                color = Cobalt700,
                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
             )
         }
@@ -509,12 +509,12 @@ private fun TargetAndExtraSkillsCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "Target Roles (Priority #1 in Feed)",
+                text = "Target Roles (Priority #1)",
                 style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                color = Color.White,
+                color = InkPrimary,
                 modifier = Modifier.weight(1f)
             )
-            androidx.compose.material3.TextButton(
+            TextButton(
                 onClick = onResetTargetRoles,
                 enabled = selectedTargetRoles.isNotEmpty(),
                 modifier = Modifier
@@ -523,12 +523,12 @@ private fun TargetAndExtraSkillsCard(
             ) {
                 Text(
                     text = "Reset",
-                    color = if (selectedTargetRoles.isNotEmpty()) Amber300 else Slate500,
+                    color = if (selectedTargetRoles.isNotEmpty()) WarmAmber700 else InkMuted,
                     style = MaterialTheme.typography.labelMedium
                 )
             }
         }
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(6.dp))
 
         val roleChoices = remember(selectedTargetRoles) {
             (JobMatchingEngine.suggestedTargetRoles + selectedTargetRoles).distinct()
@@ -545,16 +545,16 @@ private fun TargetAndExtraSkillsCard(
                     onClick = { onToggleTargetRole(role) },
                     label = { Text(role, style = MaterialTheme.typography.labelSmall) },
                     colors = FilterChipDefaults.filterChipColors(
-                        containerColor = Slate950,
-                        labelColor = Slate300,
-                        selectedContainerColor = Emerald600,
-                        selectedLabelColor = Color.White
+                        containerColor = SurfaceMuted,
+                        labelColor = InkSecondary,
+                        selectedContainerColor = Mint600,
+                        selectedLabelColor = PureWhite
                     ),
                     border = FilterChipDefaults.filterChipBorder(
                         enabled = true,
                         selected = active,
-                        borderColor = Slate800,
-                        selectedBorderColor = Emerald400
+                        borderColor = BorderHairline,
+                        selectedBorderColor = Mint600
                     )
                 )
             }
@@ -570,16 +570,16 @@ private fun TargetAndExtraSkillsCard(
             OutlinedTextField(
                 value = customRoleInput,
                 onValueChange = onCustomRoleInputChange,
-                placeholder = { Text("Custom target role...", color = Slate500) },
+                placeholder = { Text("Custom target role...", color = InkMuted) },
                 singleLine = true,
                 shape = RoundedCornerShape(10.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = Slate950,
-                    unfocusedContainerColor = Slate950,
-                    focusedBorderColor = Indigo500,
-                    unfocusedBorderColor = Slate800,
-                    focusedTextColor = Color.White,
-                    unfocusedTextColor = Color.White
+                    focusedContainerColor = PureWhite,
+                    unfocusedContainerColor = SurfaceMuted,
+                    focusedBorderColor = Cobalt600,
+                    unfocusedBorderColor = BorderHairline,
+                    focusedTextColor = InkPrimary,
+                    unfocusedTextColor = InkPrimary
                 ),
                 modifier = Modifier.weight(1f)
             )
@@ -587,8 +587,8 @@ private fun TargetAndExtraSkillsCard(
                 onClick = onAddCustomRole,
                 enabled = customRoleInput.isNotBlank(),
                 shape = RoundedCornerShape(10.dp),
-                border = BorderStroke(1.dp, Slate700),
-                colors = ButtonDefaults.outlinedButtonColors(containerColor = Slate800, contentColor = Indigo300),
+                border = BorderStroke(1.dp, BorderSubtle),
+                colors = ButtonDefaults.outlinedButtonColors(containerColor = PureWhite, contentColor = Cobalt700),
                 modifier = Modifier.height(52.dp)
             ) {
                 Icon(Icons.Rounded.Add, contentDescription = "Add custom target role", modifier = Modifier.size(16.dp))
@@ -596,13 +596,13 @@ private fun TargetAndExtraSkillsCard(
         }
 
         Spacer(modifier = Modifier.height(14.dp))
-        HorizontalDivider(color = Slate800)
+        HorizontalDivider(color = BorderHairline)
         Spacer(modifier = Modifier.height(12.dp))
 
         Text(
-            text = "Extra Skills (Cross-Domain Search & CV Tweaks)",
+            text = "Extra Skills (Cross-Domain)",
             style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-            color = Color.White
+            color = InkPrimary
         )
         Spacer(modifier = Modifier.height(6.dp))
 
@@ -622,16 +622,16 @@ private fun TargetAndExtraSkillsCard(
                     },
                     label = { Text(skill, style = MaterialTheme.typography.labelSmall) },
                     colors = FilterChipDefaults.filterChipColors(
-                        containerColor = Slate950,
-                        labelColor = Slate300,
-                        selectedContainerColor = Indigo600,
-                        selectedLabelColor = Color.White
+                        containerColor = SurfaceMuted,
+                        labelColor = InkSecondary,
+                        selectedContainerColor = Cobalt600,
+                        selectedLabelColor = PureWhite
                     ),
                     border = FilterChipDefaults.filterChipBorder(
                         enabled = true,
                         selected = active,
-                        borderColor = Slate800,
-                        selectedBorderColor = Indigo400
+                        borderColor = BorderHairline,
+                        selectedBorderColor = Cobalt600
                     )
                 )
             }
@@ -646,12 +646,12 @@ private fun TargetAndExtraSkillsCard(
             singleLine = true,
             shape = RoundedCornerShape(12.dp),
             colors = OutlinedTextFieldDefaults.colors(
-                focusedContainerColor = Slate950,
-                unfocusedContainerColor = Slate950,
-                focusedBorderColor = Indigo500,
-                unfocusedBorderColor = Slate800,
-                focusedTextColor = Color.White,
-                unfocusedTextColor = Color.White
+                focusedContainerColor = PureWhite,
+                unfocusedContainerColor = SurfaceMuted,
+                focusedBorderColor = Cobalt600,
+                unfocusedBorderColor = BorderHairline,
+                focusedTextColor = InkPrimary,
+                unfocusedTextColor = InkPrimary
             ),
             modifier = Modifier
                 .fillMaxWidth()
@@ -668,12 +668,12 @@ private fun TargetAndExtraSkillsCard(
             maxLines = 6,
             shape = RoundedCornerShape(12.dp),
             colors = OutlinedTextFieldDefaults.colors(
-                focusedContainerColor = Slate950,
-                unfocusedContainerColor = Slate950,
-                focusedBorderColor = Indigo500,
-                unfocusedBorderColor = Slate800,
-                focusedTextColor = Slate200,
-                unfocusedTextColor = Slate200
+                focusedContainerColor = PureWhite,
+                unfocusedContainerColor = SurfaceMuted,
+                focusedBorderColor = Cobalt600,
+                unfocusedBorderColor = BorderHairline,
+                focusedTextColor = InkPrimary,
+                unfocusedTextColor = InkPrimary
             ),
             modifier = Modifier
                 .fillMaxWidth()
@@ -684,8 +684,8 @@ private fun TargetAndExtraSkillsCard(
 
         Surface(
             shape = RoundedCornerShape(12.dp),
-            color = Slate950,
-            border = BorderStroke(1.dp, Slate800),
+            color = SurfaceMuted,
+            border = BorderStroke(1.dp, BorderHairline),
             modifier = Modifier.fillMaxWidth()
         ) {
             Row(
@@ -696,27 +696,27 @@ private fun TargetAndExtraSkillsCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column {
-                    Text("Daily Application Goal", style = MaterialTheme.typography.labelMedium, color = Color.White)
-                    Text("Target jobs per day", style = MaterialTheme.typography.labelSmall, color = Slate400)
+                    Text("Daily Application Goal", style = MaterialTheme.typography.labelMedium, color = InkPrimary)
+                    Text("Target jobs per day", style = MaterialTheme.typography.labelSmall, color = InkMuted)
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconButton(
                         onClick = { onDailyTargetChange(dailyTarget - 1) },
                         modifier = Modifier.size(48.dp)
                     ) {
-                        Icon(Icons.Rounded.Remove, contentDescription = "Decrease daily goal", tint = Slate300)
+                        Icon(Icons.Rounded.Remove, contentDescription = "Decrease daily goal", tint = InkSecondary)
                     }
                     Text(
                         text = "$dailyTarget",
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                        color = Emerald400,
+                        color = Mint700,
                         modifier = Modifier.padding(horizontal = 6.dp)
                     )
                     IconButton(
                         onClick = { onDailyTargetChange(dailyTarget + 1) },
                         modifier = Modifier.size(48.dp)
                     ) {
-                        Icon(Icons.Rounded.Add, contentDescription = "Increase daily goal", tint = Slate300)
+                        Icon(Icons.Rounded.Add, contentDescription = "Increase daily goal", tint = InkSecondary)
                     }
                 }
             }
@@ -728,8 +728,8 @@ private fun TargetAndExtraSkillsCard(
             onClick = onSaveSettings,
             shape = RoundedCornerShape(12.dp),
             colors = ButtonDefaults.buttonColors(
-                containerColor = Indigo600,
-                contentColor = Color.White
+                containerColor = Cobalt600,
+                contentColor = PureWhite
             ),
             modifier = Modifier
                 .fillMaxWidth()

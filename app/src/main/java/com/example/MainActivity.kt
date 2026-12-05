@@ -77,19 +77,20 @@ import com.example.ui.screens.ResumeCustomizerModalSheet
 import com.example.ui.screens.ResumeStudioScreen
 import com.example.ui.screens.TrackExternalJobDialog
 import com.example.ui.screens.TrackerScreen
-import com.example.ui.theme.Amber400
-import com.example.ui.theme.Emerald400
-import com.example.ui.theme.Indigo300
-import com.example.ui.theme.Indigo400
-import com.example.ui.theme.Indigo600
+import com.example.ui.theme.BorderHairline
+import com.example.ui.theme.CanvasOffWhite
+import com.example.ui.theme.Cobalt600
+import com.example.ui.theme.Cobalt700
+import com.example.ui.theme.CobaltSoft
+import com.example.ui.theme.Coral700
+import com.example.ui.theme.CoralBorder
+import com.example.ui.theme.CoralSoft
+import com.example.ui.theme.InkMuted
+import com.example.ui.theme.InkSecondary
+import com.example.ui.theme.Mint500
+import com.example.ui.theme.PureWhite
 import com.example.ui.theme.RemotePulseTheme
-import com.example.ui.theme.Rose300
-import com.example.ui.theme.Rose500
-import com.example.ui.theme.Slate300
-import com.example.ui.theme.Slate400
-import com.example.ui.theme.Slate800
-import com.example.ui.theme.Slate900
-import com.example.ui.theme.Slate950
+import com.example.ui.theme.WarmAmber500
 import com.example.ui.viewmodel.RemotePulseUiViewModel
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
@@ -104,7 +105,7 @@ class MainActivity : ComponentActivity() {
             RemotePulseTheme {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
-                    color = Slate950
+                    color = PureWhite
                 ) {
                     RemotePulseRootGate()
                 }
@@ -174,11 +175,11 @@ private fun AuthenticatedRemotePulseShell(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                CircularProgressIndicator(color = Indigo400)
+                CircularProgressIndicator(color = Cobalt600)
                 Text(
                     text = "Loading your remote workspace...",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = Slate300
+                    color = InkSecondary
                 )
             }
         }
@@ -218,7 +219,7 @@ private fun AuthenticatedRemotePulseShell(
         val compactHeader = maxWidth < 460.dp
 
         Scaffold(
-            containerColor = Slate950,
+            containerColor = CanvasOffWhite,
             snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             topBar = {
@@ -237,11 +238,11 @@ private fun AuthenticatedRemotePulseShell(
             bottomBar = {
                 if (!useRail) {
                     Surface(
-                        color = Slate900,
-                        border = BorderStroke(0.8.dp, Slate800)
+                        color = PureWhite,
+                        border = BorderStroke(0.8.dp, BorderHairline)
                     ) {
                         NavigationBar(
-                            containerColor = Slate900,
+                            containerColor = PureWhite,
                             windowInsets = WindowInsets.navigationBars
                         ) {
                             RemotePulseTab.entries.forEach { tab ->
@@ -260,11 +261,11 @@ private fun AuthenticatedRemotePulseShell(
                                     },
                                     label = { Text(tab.label, maxLines = 1) },
                                     colors = NavigationBarItemDefaults.colors(
-                                        selectedIconColor = Color.White,
-                                        selectedTextColor = Indigo300,
-                                        indicatorColor = Indigo600,
-                                        unselectedIconColor = Slate400,
-                                        unselectedTextColor = Slate400
+                                        selectedIconColor = PureWhite,
+                                        selectedTextColor = Cobalt700,
+                                        indicatorColor = Cobalt600,
+                                        unselectedIconColor = InkMuted,
+                                        unselectedTextColor = InkMuted
                                     ),
                                     modifier = Modifier.testTag("nav_${tab.name.lowercase()}")
                                 )
@@ -281,7 +282,7 @@ private fun AuthenticatedRemotePulseShell(
             ) {
                 if (useRail) {
                     NavigationRail(
-                        containerColor = Slate900,
+                        containerColor = PureWhite,
                         modifier = Modifier.windowInsetsPadding(WindowInsets.navigationBars)
                     ) {
                         RemotePulseTab.entries.forEach { tab ->
@@ -300,11 +301,11 @@ private fun AuthenticatedRemotePulseShell(
                                 },
                                 label = { Text(tab.label) },
                                 colors = NavigationRailItemDefaults.colors(
-                                    selectedIconColor = Color.White,
-                                    selectedTextColor = Indigo300,
-                                    indicatorColor = Indigo600,
-                                    unselectedIconColor = Slate400,
-                                    unselectedTextColor = Slate400
+                                    selectedIconColor = PureWhite,
+                                    selectedTextColor = Cobalt700,
+                                    indicatorColor = Cobalt600,
+                                    unselectedIconColor = InkMuted,
+                                    unselectedTextColor = InkMuted
                                 ),
                                 modifier = Modifier.testTag("rail_${tab.name.lowercase()}")
                             )
@@ -316,8 +317,8 @@ private fun AuthenticatedRemotePulseShell(
                     if (!state.errorBanner.isNullOrBlank()) {
                         Surface(
                             shape = RoundedCornerShape(12.dp),
-                            color = Rose500.copy(alpha = 0.14f),
-                            border = BorderStroke(1.dp, Rose500.copy(alpha = 0.4f)),
+                            color = CoralSoft,
+                            border = BorderStroke(1.dp, CoralBorder),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = 16.dp, vertical = 8.dp)
@@ -332,11 +333,11 @@ private fun AuthenticatedRemotePulseShell(
                                 Text(
                                     text = state.errorBanner!!,
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = Rose300,
+                                    color = Coral700,
                                     modifier = Modifier.weight(1f)
                                 )
                                 TextButton(onClick = viewModel::dismissErrorBanner) {
-                                    Text("Dismiss", color = Rose300)
+                                    Text("Dismiss", color = Coral700)
                                 }
                             }
                         }
@@ -450,14 +451,14 @@ private fun TabBadgeIcon(
     BadgedBox(
         badge = {
             when (tab) {
-                RemotePulseTab.DISCOVER -> Badge(containerColor = Indigo600, contentColor = Color.White) {
+                RemotePulseTab.DISCOVER -> Badge(containerColor = Cobalt600, contentColor = PureWhite) {
                     Text("$jobsCount")
                 }
-                RemotePulseTab.TRACKER -> Badge(containerColor = Slate800, contentColor = Indigo300) {
+                RemotePulseTab.TRACKER -> Badge(containerColor = CobaltSoft, contentColor = Cobalt700) {
                     Text("$trackerCount")
                 }
                 RemotePulseTab.RESUME -> Badge(
-                    containerColor = if (hasResume) Emerald400 else Amber400
+                    containerColor = if (hasResume) Mint500 else WarmAmber500
                 )
             }
         }
